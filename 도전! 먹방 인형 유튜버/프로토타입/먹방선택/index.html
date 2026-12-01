@@ -2795,20 +2795,26 @@
     const rub = kAdd('', { left: '14cqw', top: '56cqw', width: '72cqw', height: '60cqw' }, 'obj hit');
     kAdd('튀김옷', { left: '50cqw', top: '134cqw' }, 'k-glabel');
     const fill = kGauge(15, 139, 70, []).querySelector('.fill');
-    fill.style.width = c.coat * 100 + '%';
-    let lastP = null, done = false;
-    rub.addEventListener('pointerdown', e => { e.preventDefault(); capPtr(rub, e); lastP = { x: e.clientX, y: e.clientY }; });
+    // 문지르는(움직이는) 시간이 합쳐서 RUB_SEC초가 되면 완성
+    const RUB_SEC = 4, startCoat = c.coat;
+    let lastP = null, done = false, rubT = 0;
+    fill.style.width = '0%';
+    rub.addEventListener('pointerdown', e => { e.preventDefault(); capPtr(rub, e); lastP = { x: e.clientX, y: e.clientY, t: performance.now() }; });
     rub.addEventListener('pointermove', e => {
       if (!lastP || done) return;
       const cq = $('stage').getBoundingClientRect().width / 100;
+      const now = performance.now();
       const d = Math.hypot(e.clientX - lastP.x, e.clientY - lastP.y) / cq;
-      lastP = { x: e.clientX, y: e.clientY };
-      c.coat = Math.min(1, c.coat + d / 220);
+      const dt = Math.min(.1, (now - lastP.t) / 1000);
+      lastP = { x: e.clientX, y: e.clientY, t: now };
+      if (d > .2) rubT += dt;                       // 손가락을 멈추고 있으면 시간이 안 쌓임
+      const k = Math.min(1, rubT / RUB_SEC);
+      c.coat = startCoat + (1 - startCoat) * k;
       c.pcs.forEach(el => { el.children[1].style.opacity = c.coat; });
-      fill.style.width = c.coat * 100 + '%';
+      fill.style.width = k * 100 + '%';
       if (Math.random() < d / 10) kCrumbs(50, 86, ['#ffffff', '#fff3d6', '#f3e6c8'], 3);
-      if (c.coat >= 1) {
-        done = true;
+      if (k >= 1) {
+        done = true; c.coat = 1;
         kPop('튀김옷 완성!', 50, 60, '#e0702a'); kCam('excited', '하얗게 코팅!');
         kChat('뽀얗게 코팅됐다ㅋㅋ');
         kGuide('');
