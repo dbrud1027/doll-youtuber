@@ -220,6 +220,97 @@
   .food.soldout .stamp { animation: stamp .35s cubic-bezier(.3,1.6,.5,1) forwards; }
   .food.shake .tile { animation: shake .4s; }
 
+  /* ---------- 요리 메뉴판 ---------- */
+  #cookMenu { z-index: 30; display: flex; flex-direction: column; background: #fff8ef radial-gradient(#ffe0c4 .8cqw, transparent .9cqw) 0 0 / 8cqw 8cqw; }
+  #cookMenu .d-head { background: #ff9a52; box-shadow: 0 1cqw 0 #e0702a; }
+  #cookMenu .d-head .coins { box-shadow: 0 .6cqw 0 #e0702a; }
+  .km-order { margin-bottom: 0; }
+  .km-sub { margin: 3cqw 4cqw 0; font-size: 3.4cqw; color: #b07a50; text-align: center; }
+  .km-grid { flex: 1; overflow-y: auto; scrollbar-width: none; padding: 3cqw 3.5cqw 6cqw; display: grid; grid-template-columns: 1fr 1fr; gap: 3.5cqw; align-content: start; }
+  .km-card { position: relative; border: none; padding: 0; background: none; font-family: inherit; color: var(--ink); cursor: pointer; text-align: center; }
+  .km-card .tile { position: relative; aspect-ratio: 1; border-radius: 7cqw; background: #fff; box-shadow: 0 1.4cqw 0 #f6c9a6, inset 0 0 0 .7cqw #ffe0c4; display: flex; align-items: center; justify-content: center; overflow: hidden; }
+  .km-card .tile img { width: 84%; height: 84%; object-fit: contain; }
+  .km-card .cat { position: absolute; left: 3cqw; top: 3cqw; font-size: 2.8cqw; background: #ff9a52; color: #fff; border-radius: 2cqw; padding: .2cqw 1.6cqw; }
+  .km-card .name { display: block; margin-top: 2.4cqw; font-size: 4.4cqw; }
+  .km-card .prog { display: block; font-size: 3cqw; color: #c78a14; margin-top: .4cqw; }
+  .km-card.soon .tile img { filter: grayscale(.7) brightness(1.05); opacity: .6; }
+  .km-card.soon .tile::after { content: '준비 중'; position: absolute; left: 50%; top: 50%; transform: translate(-50%, -50%) rotate(-10deg); background: rgba(80,40,48,.8); color: #fff; font-size: 4.2cqw; padding: .8cqw 3.4cqw; border-radius: 3cqw; }
+  .km-card.ready .tile { animation: cardGlow 2.4s ease-in-out infinite; }
+  @keyframes cardGlow { 0%, 100% { box-shadow: 0 1.4cqw 0 #f6c9a6, inset 0 0 0 .7cqw #ffe0c4; } 50% { box-shadow: 0 1.4cqw 0 #f6c9a6, inset 0 0 0 .9cqw #ffb37a, 0 0 4cqw rgba(255,154,82,.45); } }
+
+  /* ---------- 요리하기 ---------- */
+  #cook { z-index: 30; background: #fdf1e4 url('assets/cook_bg.jpg') center top / cover no-repeat; overflow: hidden; }
+  .k-top { position: absolute; top: 3cqw; left: 3.5cqw; right: 3.5cqw; z-index: 12; display: flex; align-items: center; gap: 2cqw; }
+  .k-title { font-size: 6cqw; color: #fff; text-shadow: 0 .5cqw 0 #e0702a, 0 0 2cqw rgba(224,112,42,.6); }
+  .k-steps { position: absolute; top: 14cqw; left: 3.5cqw; z-index: 12; display: flex; gap: 1.4cqw; }
+  .k-steps span { font-size: 3.1cqw; padding: .6cqw 2.2cqw; border-radius: 3cqw; background: rgba(255,255,255,.75); color: #b8939a; }
+  .k-steps span.on { background: #ff9a52; color: #fff; box-shadow: 0 .6cqw 0 #e0702a; }
+  .k-steps span.done { background: #a8e6cf; color: #2f7a5f; }
+  .k-chat { left: 3cqw; top: 21cqw; bottom: auto; width: 58cqw; height: 27cqw; z-index: 11; }
+  .k-chat .msg img { width: 6cqw; height: 6cqw; }
+  .k-chat .bubble { font-size: 3cqw; padding: .6cqw 1.8cqw .8cqw; }
+  .k-chat .bubble .nick { font-size: 2.3cqw; }
+  .facecam.k-cam { position: absolute; right: 3.5cqw; top: 13cqw; width: 29cqw; height: 31cqw; z-index: 12; }
+  .k-stage { position: absolute; inset: 0; z-index: 5; }
+  .k-stage .obj { position: absolute; pointer-events: none; }
+  .k-stage .obj > img { width: 100%; height: 100%; object-fit: contain; display: block; }
+  .k-stage .hit { pointer-events: auto; cursor: pointer; touch-action: none; }
+  .k-guide { position: absolute; left: 50%; top: 49cqw; transform: translateX(-50%); z-index: 13; white-space: nowrap; background: rgba(80,40,48,.78); color: #fff; font-size: 3.7cqw; padding: 1.2cqw 3.6cqw; border-radius: 4cqw; pointer-events: none; }
+  .k-guide:empty { display: none; }
+  .k-next { position: absolute; right: 4cqw; bottom: 4cqw; z-index: 13; font-size: 4.6cqw; padding: 2.4cqw 5cqw; background: #ff9a52; box-shadow: 0 1.2cqw 0 #e0702a; }
+  .k-next:disabled { background: #d9c6b8; box-shadow: 0 1.2cqw 0 #b9a698; }
+  .k-next[hidden] { display: none; }
+  /* 재료 칸 */
+  .k-slot { position: absolute; width: 21cqw; height: 22cqw; border: none; padding: 0; font-family: inherit; border-radius: 4cqw; background: rgba(255,255,255,.9); box-shadow: 0 1cqw 0 #f1cdb2; cursor: pointer; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+  .k-slot img { width: 15cqw; height: 15cqw; object-fit: contain; pointer-events: none; }
+  .k-slot span { font-size: 2.7cqw; color: var(--ink); margin-top: -.4cqw; white-space: nowrap; }
+  .k-slot.locked { background: rgba(240,230,225,.92); cursor: default; }
+  .k-slot.locked span { color: #b8939a; }
+  .k-slot.sel { box-shadow: 0 1cqw 0 #e0702a, inset 0 0 0 .7cqw #ff9a52; }
+  .k-slot.pop { animation: goodsPop .4s ease-out; }
+  .k-badge { position: absolute; z-index: 6; background: #fff; color: #e0702a; border: .5cqw solid #ffb37a; border-radius: 3cqw; padding: .2cqw 2.2cqw; font-size: 3.4cqw; white-space: nowrap; transform: translateX(-50%); pointer-events: none; }
+  /* 냄비·그릇 속 재료 */
+  .k-in { position: absolute; pointer-events: none; }
+  .k-in > img { position: absolute; width: 11cqw; height: 11cqw; object-fit: contain; transform: translate(-50%, -50%); transition: filter .25s; }
+  .k-pc { position: absolute; width: 13cqw; height: 13cqw; transform: translate(-50%, -50%); }
+  .k-pc img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .k-soup { position: absolute; border-radius: 50%; pointer-events: none; transition: background .4s; }
+  .k-bubble { position: absolute; width: 2.4cqw; height: 2.4cqw; border-radius: 50%; background: rgba(255,255,255,.65); box-shadow: inset 0 0 0 .3cqw rgba(255,255,255,.9); pointer-events: none; animation: kBub .8s ease-out forwards; }
+  @keyframes kBub { from { transform: scale(.3); opacity: 1; } to { transform: translateY(-3cqw) scale(1.2); opacity: 0; } }
+  .k-knife { transform-origin: 85% 85%; transition: transform .08s; }
+  .k-knife.chop { transform: rotate(-28deg) translate(-2cqw, 3cqw); }
+  .k-ladle { position: absolute; z-index: 9; width: 22cqw; height: 22cqw; pointer-events: none; transform: translate(-30%, -85%) rotate(-20deg); }
+  .k-shake { animation: spicyShake .09s linear 6; }
+  /* 게이지 */
+  .k-gauge { position: absolute; z-index: 7; height: 5cqw; border-radius: 3cqw; background: #fff; box-shadow: inset 0 0 0 .5cqw #f1cdb2; overflow: hidden; }
+  .k-gauge .zone { position: absolute; top: 0; bottom: 0; }
+  .k-gauge .fill { position: absolute; left: 0; top: 0; bottom: 0; background: linear-gradient(90deg, #ffd27a, #ff9a52); border-radius: 3cqw; }
+  .k-gauge .mark { position: absolute; top: -1cqw; bottom: -1cqw; width: 1.4cqw; margin-left: -.7cqw; background: #6b3a3f; border-radius: 1cqw; box-shadow: 0 0 0 .4cqw #fff; }
+  .k-glabel { position: absolute; z-index: 7; font-size: 3.2cqw; color: #8a5a3a; transform: translateX(-50%); white-space: nowrap; text-shadow: 0 .3cqw 0 #fff; pointer-events: none; }
+  .k-hold { position: absolute; z-index: 8; border: none; font-family: inherit; color: #fff; font-size: 4.6cqw; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #ff9a52, #ff5c2f); box-shadow: 0 1.4cqw 0 #c8431c; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; }
+  .k-hold.on { transform: translateY(1cqw); box-shadow: 0 .4cqw 0 #c8431c; filter: brightness(1.1); }
+  .k-flame { position: absolute; z-index: 4; pointer-events: none; font-size: 8cqw; transform: translate(-50%, -50%); transition: transform .15s, opacity .15s; }
+  /* 완성 / 해금 연출 */
+  .k-done, .k-unlock { position: absolute; inset: 0; z-index: 40; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2cqw; background: rgba(255,240,225,.88); }
+  .k-done[hidden], .k-unlock[hidden] { display: none; }
+  .k-rays { position: absolute; left: 50%; top: 42%; width: 140cqw; height: 140cqw; transform: translate(-50%, -50%); background: repeating-conic-gradient(rgba(255,210,122,.45) 0 10deg, transparent 10deg 20deg); border-radius: 50%; -webkit-mask-image: radial-gradient(circle, #000 20%, transparent 65%); mask-image: radial-gradient(circle, #000 20%, transparent 65%); animation: raysSpin 8s linear infinite; pointer-events: none; }
+  @keyframes raysSpin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+  .k-done img { position: relative; width: 82cqw; height: 82cqw; object-fit: contain; animation: arrivePop2 .6s cubic-bezier(.2,1.5,.4,1); }
+  @keyframes arrivePop2 { from { transform: scale(.2) rotate(-10deg); opacity: 0; } to { transform: none; opacity: 1; } }
+  .k-done b { position: relative; font-weight: normal; font-size: 8cqw; color: #e0702a; text-shadow: 0 .6cqw 0 #fff; }
+  .k-done small { position: relative; font-size: 3.8cqw; color: #8a5a3a; }
+  .k-done .order-btn { position: relative; margin-top: 2cqw; background: #ff5c86; }
+  .k-uitem { position: relative; width: 52cqw; height: 52cqw; }
+  .k-uitem img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
+  .k-uitem #kUImg { opacity: 0; transform: scale(.6); transition: opacity .3s, transform .45s cubic-bezier(.2,1.6,.4,1); }
+  .k-uitem.open #kUImg { opacity: 1; transform: scale(1); }
+  .k-ulid { transition: transform .6s cubic-bezier(.5,-.4,.6,1), opacity .5s; }
+  .k-uitem.shake .k-ulid { animation: spicyShake .09s linear 6; }
+  .k-uitem.open .k-ulid { transform: translate(18cqw, -55cqw) rotate(35deg); opacity: 0; }
+  .k-unlock b { position: relative; font-weight: normal; font-size: 7cqw; color: #ff5c86; text-shadow: 0 .6cqw 0 #fff; opacity: 0; transition: opacity .3s .3s; }
+  .k-unlock span { position: relative; font-size: 5cqw; color: var(--ink); opacity: 0; transition: opacity .3s .45s; }
+  .k-unlock.revealed b, .k-unlock.revealed span { opacity: 1; }
+
   /* 요청사항 시트 */
   .req { position: absolute; inset: 0; z-index: 60; background: rgba(80,40,48,.45); display: flex; align-items: flex-end; animation: reqDim .25s ease-out; }
   .req-panel { width: 100%; background: #fff8ef; border-radius: 7cqw 7cqw 0 0; padding: 5cqw 4.5cqw 5cqw; box-shadow: 0 -1.4cqw 0 var(--pink); animation: reqUp .35s cubic-bezier(.2,1.2,.4,1); }
@@ -406,6 +497,14 @@
   .m-somi .somi.full { animation: bellyPat .7s ease-in-out infinite; transform-origin: 50% 100%; }
   @keyframes wowJump { 0% { transform: none; } 40% { transform: translateY(-4cqw) scale(1.05); } 100% { transform: none; } }
   @keyframes bellyPat { 0%, 100% { transform: scale(1, 1); } 30% { transform: scale(1.04, .96); } 55% { transform: scale(.99, 1.01); } }
+  /* 매운 음식: 솜이가 불 뿜으며 덜덜 + 화면 붉게 번쩍 */
+  .m-somi .somi.spicy { animation: spicyShake .09s linear 8; }
+  @keyframes spicyShake { 0%, 100% { transform: translate(0, 0); } 25% { transform: translate(-.8cqw, .3cqw) rotate(-1deg); } 75% { transform: translate(.8cqw, -.3cqw) rotate(1deg); } }
+  .spicy-flash { position: absolute; inset: 0; z-index: 19; pointer-events: none; opacity: 0;
+    background: radial-gradient(circle at 50% 35%, rgba(255,140,40,0) 25%, rgba(255,60,30,.35) 75%, rgba(220,20,20,.55) 100%); }
+  .spicy-flash.show { animation: spicyFlash .9s ease-out; }
+  @keyframes spicyFlash { 0% { opacity: 0; } 15% { opacity: 1; } 100% { opacity: 0; } }
+  .fire-puff { position: absolute; z-index: 31; pointer-events: none; font-size: 9cqw; filter: drop-shadow(0 0 1.4cqw rgba(255,120,0,.7)); }
   .emo-rise { position: absolute; z-index: 30; font-size: 7cqw; pointer-events: none; filter: drop-shadow(0 .5cqw .4cqw rgba(0,0,0,.15)); }
   .nyam { position: absolute; z-index: 18; font-size: 7cqw; color: #ff5c86; pointer-events: none; text-shadow: 0 .6cqw 0 #fff, 0 -.4cqw 0 #fff, .5cqw 0 0 #fff, -.5cqw 0 0 #fff; animation: nyam .7s ease-out forwards; }
   .crumb { position: absolute; z-index: 18; width: 1.6cqw; height: 1.6cqw; border-radius: 50%; pointer-events: none; }
@@ -685,6 +784,58 @@
     <div class="paid" id="cPaid"><span>💳</span><b>결제 완료!</b></div>
   </section>
 
+  <!-- ===== 요리 메뉴판: 8가지 (마라탕·치킨 먼저) ===== -->
+  <section id="cookMenu" class="screen hidden">
+    <div class="d-head">
+      <button class="icon-btn" id="kmBack" aria-label="뒤로">‹</button>
+      <div class="d-title">🍳 요리 메뉴</div>
+      <div class="coins"><img src="assets/coin.png" alt=""><span id="kmCoins">6,000</span></div>
+    </div>
+    <div class="d-order km-order" id="kmOrder">
+      <img class="av" id="kmOrderAvatar" src="assets/avatar_bear.png" alt="">
+      <div class="txt"><small>📢 시청자 오더</small><span id="kmOrderText"></span></div>
+      <div class="rw"><img src="assets/coin.png" alt="">+500</div>
+    </div>
+    <p class="km-sub">솜이가 직접 만드는 거대 요리! 재료를 많이 넣을수록 커져요</p>
+    <div class="km-grid" id="kmGrid"></div>
+    <div class="toast" id="kmToast"></div>
+  </section>
+
+  <!-- ===== 요리하기: 메뉴마다 다른 3단계 ===== -->
+  <section id="cook" class="screen hidden">
+    <div class="k-top">
+      <button class="icon-btn" id="kBack" aria-label="뒤로">‹</button>
+      <div class="k-title" id="kTitle">마라탕 만들기</div>
+    </div>
+    <div class="k-steps" id="kSteps"></div>
+    <div class="chat k-chat" id="kChat"></div>
+    <div class="facecam k-cam" id="kCam">
+      <img class="fc-somi" src="assets/cam_idle.png" alt="솜이 페이스캠">
+      <span class="fc-live">● LIVE</span>
+      <span class="fc-pop"></span>
+      <div class="fc-hearts"></div>
+    </div>
+    <div class="k-stage" id="kStage"></div>
+    <div class="k-guide" id="kGuide"></div>
+    <button class="order-btn k-next" id="kNext" disabled>다음 ▶</button>
+    <!-- 완성 -->
+    <div class="k-done" id="kDone" hidden>
+      <div class="k-rays"></div>
+      <img id="kDoneImg" src="" alt="">
+      <b id="kDoneTitle"></b>
+      <small id="kDoneSub"></small>
+      <button class="order-btn" id="kEat">🔴 먹방 시작!</button>
+    </div>
+    <!-- 재료 해금: 뚜껑이 열리며 등장 -->
+    <div class="k-unlock" id="kUnlock" hidden>
+      <div class="k-rays"></div>
+      <div class="k-uitem"><img id="kUImg" src="" alt=""><img class="k-ulid" id="kULid" src="assets/cook_lid.png" alt=""></div>
+      <b>🎉 새 재료 획득!</b>
+      <span id="kUName"></span>
+    </div>
+    <div class="toast" id="kToast"></div>
+  </section>
+
   <!-- ===== 배달 중 ===== -->
   <section id="riding" class="screen hidden">
     <div class="ride-top"><button class="home" id="rideHome">처음으로</button></div>
@@ -719,8 +870,10 @@
         <img src="assets/somi_eat_chew.png" data-f="chew" alt="">
         <img src="assets/somi_eat_wow.png" data-f="wow" alt="">
         <img src="assets/somi_eat_full.png" data-f="full" alt="">
+        <img src="assets/somi_eat_spicy.png" data-f="spicy" alt="">
       </div>
     </div>
+    <div class="spicy-flash" id="spicyFlash"></div>
     <img class="m-table" id="mTable" src="assets/table_mukbang.jpg" alt="">
     <div class="chat" id="mChat"></div>
     <div class="hearts" id="mHearts"></div>
@@ -791,9 +944,8 @@
     { type: 'store',     text: '편의점 신상 디저트 싹 다 사 와요~',   foods: ['ice_cone', 'ice_bar', 'ice_fish', 'ice_melon', 'ice_cup', 'ice_tube'] },
     { type: 'store',     text: '과자랑 젤리로 파티해 주세요🍬',       foods: ['snack_chips', 'snack_shrimp', 'snack_choco', 'jelly_bear', 'jelly_worm', 'jelly_peach'] },
     { type: 'store',     text: '편의점 커피 마시면서 먹방해요☕',      foods: ['coffee_ice'] },
-    { type: 'cook',      text: '솜이가 직접 끓인 라면 먹어 줘요!' },
-    { type: 'cook',      text: '대왕 김밥 직접 말아서 먹방 해요' },
-    { type: 'cook',      text: '떡볶이 직접 만들어서 먹어 주세요' },
+    { type: 'cook',      text: '솜이가 직접 끓인 마라탕 먹고 싶어요!', foods: ['malatang'] },
+    { type: 'cook',      text: '치킨 직접 튀겨서 먹방 해 주세요!',   foods: ['chicken'] },
     { type: 'challenge', text: '햄버거 20개 도전 가나요?!' },
     { type: 'challenge', text: '랜덤 음식 룰렛 돌려서 먹어요!' },
     { type: 'challenge', text: '세상에서 제일 매운 라면 도전!' },
@@ -883,7 +1035,7 @@
   function transition(fn) { fn(); }
 
   // ----- 화면 전환 도우미 -----
-  const SCREENS = ['select', 'loading', 'delivery', 'riding', 'wip', 'mukbang', 'result', 'store', 'checkout'];
+  const SCREENS = ['select', 'loading', 'delivery', 'riding', 'wip', 'mukbang', 'result', 'store', 'checkout', 'cookMenu', 'cook'];
   function show(id) { SCREENS.forEach(s => $(s).classList.toggle('hidden', s !== id)); }
   function setCoins(n) { coins = n; $('coinCount').textContent = fmt(coins); }
 
@@ -917,7 +1069,7 @@
     clearTimeout(loadTimer);
     loadTimer = setTimeout(() => {
       clearInterval(rotateTimer);
-      transition(() => (type === 'delivery' ? openDelivery() : type === 'store' ? openStore() : openWip(type)));
+      transition(() => (type === 'delivery' ? openDelivery() : type === 'store' ? openStore() : type === 'cook' ? openCookMenu() : openWip(type)));
     }, LOADING_MS);
   }
 
@@ -969,15 +1121,15 @@
   const FC_HAPPY = ['두근두근!', '꺄아~♥', '맛있겠다!', '이거다!', '신난다~'];
   const FC_WOW = ['곱빼기!!', '두 배다!!', '최고야~!'];
   const FC_SAD = ['히잉…', '아쉬워…', '안녕…'];
-  let fcTimer = null, fcIdleTimer = null;
-  function faceCam(state, text) {
-    const cam = $('faceCam'), img = $('fcSomi');
-    clearTimeout(fcTimer);
+  // cam: 페이스캠 요소 (배달 화면·요리 화면이 같은 함수를 씀)
+  function faceCam(state, text, cam = $('faceCam')) {
+    const img = cam.querySelector('.fc-somi');
+    clearTimeout(cam._t);
     cam.classList.remove('idle', 'happy', 'sad'); void cam.offsetWidth;
     if (state === 'idle') { img.src = 'assets/cam_idle.png'; cam.classList.add('idle'); return; }
     img.src = `assets/cam_${state}.png`;
     cam.classList.add(state === 'sad' ? 'sad' : 'happy');
-    const pop = $('fcPop');
+    const pop = cam.querySelector('.fc-pop');
     pop.textContent = text; pop.className = 'fc-pop'; void pop.offsetWidth;
     pop.classList.add('show'); if (state === 'sad') pop.classList.add('sad');
     if (state !== 'sad') {
@@ -986,21 +1138,21 @@
         h.textContent = pick(['💗', '💕', '✨', '💖']);
         h.style.left = (15 + Math.random() * 60) + '%';
         h.style.animationDelay = (i * .12) + 's';
-        $('fcHearts').appendChild(h);
+        cam.querySelector('.fc-hearts').appendChild(h);
         setTimeout(() => h.remove(), 1900);
       }
     }
-    fcTimer = setTimeout(() => faceCam('idle'), state === 'wow' ? 1800 : 1400);
+    cam._t = setTimeout(() => faceCam('idle', '', cam), state === 'wow' ? 1800 : 1400);
   }
   // 가만히 있을 때 가끔 카메라(시청자)를 쳐다봄
-  function startFaceCamIdle() {
-    clearInterval(fcIdleTimer);
-    faceCam('idle');
-    fcIdleTimer = setInterval(() => {
-      const cam = $('faceCam');
-      if (!cam.classList.contains('idle') || $('delivery').classList.contains('hidden')) return;
-      $('fcSomi').src = 'assets/cam_idle2.png';
-      fcTimer = setTimeout(() => { if (cam.classList.contains('idle')) $('fcSomi').src = 'assets/cam_idle.png'; }, 1300);
+  function startFaceCamIdle(cam = $('faceCam'), screenId = 'delivery') {
+    clearInterval(cam._idle);
+    faceCam('idle', '', cam);
+    const img = cam.querySelector('.fc-somi');
+    cam._idle = setInterval(() => {
+      if (!cam.classList.contains('idle') || $(screenId).classList.contains('hidden')) return;
+      img.src = 'assets/cam_idle2.png';
+      cam._t = setTimeout(() => { if (cam.classList.contains('idle')) img.src = 'assets/cam_idle.png'; }, 1300);
     }, 4200);
   }
   ['idle', 'idle2', 'excited', 'wow', 'sad'].forEach(n => { new Image().src = `assets/cam_${n}.png`; });   // 표정 바뀔 때 깜빡임 방지
@@ -1592,6 +1744,7 @@
   // 테이블에 올릴 그릇 목록 만들기
   //  배달: 같은 음식은 한 그릇(곱빼기) / 편의점: 상품마다 따로, 첫 터치는 포장 뜯기
   function buildPlates() {
+    if (mode === 'cook') return [cookPlate];      // 요리: 직접 만든 거대 요리 한 그릇
     if (mode === 'store') {
       return ordered.map(({ food }) => ({
         food, qty: 1, unwrap: true,
@@ -1610,16 +1763,17 @@
     const store = mode === 'store';
     $('mukbang').classList.toggle('store', store);
     $('mTable').src = store ? 'assets/cvs_table.jpg' : 'assets/table_mukbang.jpg';
-    $('mTitle').textContent = store ? '🏪 [편의점 먹방] 털어 온 거 다 먹어 볼게요!' : '🛵 [배달 먹방] 시켜 먹은 거 싹 다 먹어 볼게요!';
-    $('mHint').textContent = store ? '포장을 뜯고 톡톡 눌러서 먹여 주세요!' : '거대한 음식이 하나씩! 용기를 열고 톡톡 먹여 주세요!';
+    const cooked = mode === 'cook';
+    $('mTitle').textContent = store ? '🏪 [편의점 먹방] 털어 온 거 다 먹어 볼게요!' : cooked ? `🍳 [요리 먹방] 직접 만든 ${ordered[0].food.name} 먹어 볼게요!` : '🛵 [배달 먹방] 시켜 먹은 거 싹 다 먹어 볼게요!';
+    $('mHint').textContent = store ? '포장을 뜯고 톡톡 눌러서 먹여 주세요!' : cooked ? '직접 만든 거대 요리! 톡톡 눌러 먹여 주세요!' : '거대한 음식이 하나씩! 용기를 열고 톡톡 먹여 주세요!';
     finished = false; eatenCount = 0; likesThisLive = 0;
     peakViewers = viewers;
     $('mViewers').textContent = fmt(viewers);
     $('doneBanner').classList.remove('show');
     setSomiFrame('happy');
-    $('mSomi').classList.remove('full', 'wow');
+    $('mSomi').classList.remove('full', 'wow', 'spicy');
     // 배달 요청사항이 있으면 시청자가 한마디
-    if (!store && requests.length) setTimeout(() => pushChat(`요청사항 "${pick(requests).replace(/^\S+\s/, '')}" ㅋㅋㅋ 센스👍`, { target: mChat }), 1500);
+    if (mode === 'delivery' && requests.length) setTimeout(() => pushChat(`요청사항 "${pick(requests).replace(/^\S+\s/, '')}" ㅋㅋㅋ 센스👍`, { target: mChat }), 1500);
 
     // 시청자 오더 표시
     const o = currentOrder;
@@ -1644,7 +1798,7 @@
     updateLeft();
 
     mChat.innerHTML = '';
-    pushChat(store ? '편의점 털어 왔다!! 먹방 시작~' : '배달 왔다!! 먹방 시작~', { target: mChat });
+    pushChat(store ? '편의점 털어 왔다!! 먹방 시작~' : cooked ? '솜이표 수제 요리 등장!!' : '배달 왔다!! 먹방 시작~', { target: mChat });
     clearInterval(mChatTimer); clearInterval(mViewerTimer);
     mChatTimer = setInterval(() => {
       const left = plates.filter(p => p.left > 0);
@@ -1693,7 +1847,7 @@
   // 배달 푸드파이트: 음식 하나를 테이블 가운데에 거대하게 올림 (곱빼기는 더 크게) → 위에서 쿵! 떨어지는 등장
   const BIG_W = { 1: 80, 2: 94 }, BIG_BASE = 157;
   function placeBig(p) {
-    const idx = plates.indexOf(p), w = BIG_W[p.qty];
+    const idx = plates.indexOf(p), w = p.w || BIG_W[p.qty];   // 요리는 넣은 양에 따라 크기가 정해짐
     const b = document.createElement('button');
     b.className = 'dish';
     Object.assign(b.style, { width: w + 'cqw', height: w + 'cqw', left: (50 - w / 2) + 'cqw', top: (BIG_BASE - w * .92) + 'cqw', zIndex: 10 });
@@ -1709,7 +1863,7 @@
     ], { duration: 560, easing: 'cubic-bezier(.5,0,.6,1)' });
     setTimeout(() => { const m = $('mukbang'); m.classList.remove('thud'); void m.offsetWidth; m.classList.add('thud'); }, 380);
     // "n번째 음식" 배너 + 다음 음식 대기열
-    $('roundNo').textContent = plates.length > 1 ? `${idx + 1} / ${plates.length}번째 음식` : '오늘의 음식';
+    $('roundNo').textContent = mode === 'cook' ? '솜이표 수제 요리' : plates.length > 1 ? `${idx + 1} / ${plates.length}번째 음식` : '오늘의 음식';
     $('roundName').textContent = (p.qty === 2 ? '곱빼기 ' : '') + p.food.name + '!';
     const rb = $('roundBanner'); rb.classList.remove('show'); void rb.offsetWidth; rb.classList.add('show');
     updateNext(idx);
@@ -1793,7 +1947,8 @@
       popNyam();
       riseEmojis(p.food, b);     // 한입마다 음식 이모티콘이 솟아오름 (배달·편의점)
       clearTimeout(idleTimer);
-      idleTimer = setTimeout(() => { if (!finished) setSomiFrame('happy'); }, 650);
+      if (p.food.spicy ?? SPICY.has(p.food.id)) idleTimer = setTimeout(() => spicyReaction(p.food), 260);   // 매운 음식: 씹다가 불 뿜기
+      else idleTimer = setTimeout(() => { if (!finished) setSomiFrame('happy'); }, 650);
     });
     likesThisLive += Math.round(Math.random() * 3 + 2);
     if (Math.random() < .5) spawnHeart('mHearts');
@@ -1902,9 +2057,42 @@
     jelly_bear: ['🧸', '🍬', '🌈'], jelly_worm: ['🪱', '🌈', '🍬'], jelly_peach: ['🍑', '✨', '🍑'],
     coffee_ice: ['☕', '🧊', '☕'],
   };
+  // 매운 음식을 먹으면 솜이가 얼굴 빨개지며 불을 뿜음
+  const SPICY = new Set(['malatang', 'tteokbokki', 'dakbal', 'jjamppong', 'ramen_spicy']);
+  function spicyReaction(food) {
+    if (finished) return;
+    setSomiFrame('spicy');
+    const s = $('mSomi'); s.classList.remove('squash', 'wow', 'spicy'); void s.offsetWidth; s.classList.add('spicy');
+    const fl = $('spicyFlash'); fl.classList.remove('show'); void fl.offsetWidth; fl.classList.add('show');
+    popNyam(pick(['하아앗 매워!!', '으아아 매워~!', '불난다🔥', '호오오~!!']), '#ff3b2f');
+    breathFire();
+    if (Math.random() < .5) pushChat(pick(['맵찔이 솜이ㅋㅋㅋ', '불 뿜는 거 봐ㅋㅋㅋ', '우유 주세요🥛', `${food.name} 얼마나 맵길래ㄷㄷ`, '눈물 흘리면서 먹는 거 찐이다']), { target: mChat });
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(() => { if (!finished) { s.classList.remove('spicy'); setSomiFrame('happy'); } }, 1300);
+  }
+  // 솜이 입에서 불꽃이 앞쪽(아래)으로 확 퍼져 나감
+  function breathFire() {
+    const stage = $('stage').getBoundingClientRect(), r = $('mSomi').getBoundingClientRect();
+    const mx = r.left - stage.left + r.width * .46, my = r.top - stage.top + r.height * .5;
+    for (let i = 0; i < 9; i++) {
+      const f = document.createElement('span');
+      f.className = 'fire-puff';
+      f.textContent = i % 4 === 3 ? '💨' : '🔥';
+      Object.assign(f.style, { left: mx + 'px', top: my + 'px' });
+      $('mukbang').appendChild(f);
+      const ang = Math.PI * (.25 + Math.random() * .5), dist = stage.width * (.18 + Math.random() * .22);   // 아래쪽 부채꼴
+      const dx = Math.cos(ang) * dist * (Math.random() < .5 ? -1 : 1), dy = Math.sin(ang) * dist * .8;
+      f.animate([
+        { transform: 'translate(-50%, -50%) scale(.3)', opacity: 0 },
+        { transform: `translate(calc(-50% + ${dx * .35}px), calc(-50% + ${dy * .35}px)) scale(1.2)`, opacity: 1, offset: .25 },
+        { transform: `translate(calc(-50% + ${dx}px), calc(-50% + ${dy}px)) scale(1.8)`, opacity: 0 },
+      ], { duration: 650 + Math.random() * 300, delay: i * 40, easing: 'ease-out', fill: 'backwards' }).onfinish = () => f.remove();
+    }
+  }
+
   function riseEmojis(food, el) {
     const stage = $('stage').getBoundingClientRect(), r = el.getBoundingClientRect();
-    const emos = FOOD_EMO[food.id] || ['😋'];
+    const emos = FOOD_EMO[food.emo || food.id] || ['😋'];
     const n = 4 + Math.floor(Math.random() * 2);
     for (let i = 0; i < n; i++) {
       const e = document.createElement('span');
@@ -1929,7 +2117,7 @@
     // 다 먹으면 배불러서 배를 통통 두드리며 만족
     clearTimeout(idleTimer);
     setSomiFrame('full');
-    const s = $('mSomi'); s.classList.remove('squash', 'wow'); s.classList.add('full');
+    const s = $('mSomi'); s.classList.remove('squash', 'wow', 'spicy'); s.classList.add('full');
     popNyam(pick(['배불러~ 끄억!', '아 배불러~♪', '완먹! 통통']), '#e07a3a');
     if (orderFulfilled()) { $('mOrder').classList.add('done'); $('mOrderState').textContent = '성공!'; }
     pushChat('완먹 축하해요🎉🎉', { target: mChat });
@@ -1957,9 +2145,9 @@
     // 댓글 3개 (첫 줄은 대표 반응)
     const cm = $('rComments'); cm.innerHTML = '';
     const lines = [
-      { text: `${star.name} 너무 맛있게 드셔서 저도 ${mode === 'store' ? '사 먹었어요' : '시켰어요'}👍`, best: true },
+      { text: `${star.name} 너무 맛있게 드셔서 저도 ${mode === 'store' ? '사 먹었어요' : mode === 'cook' ? '만들어 볼래요' : '시켰어요'}👍`, best: true },
       { text: pick(['다음 방송도 기대할게요!', '먹방 장인 인정합니다👏', '구독 박고 갑니다~']) },
-      { text: pick([`${pick(ordered).food.name} 먹는 소리 최고예요`, '솜이 볼 빵빵한 거 너무 귀여워ㅠ', mode === 'store' ? '편의점 먹방 또 해 주세요!' : '배달 먹방 또 해 주세요!']) },
+      { text: pick([`${pick(ordered).food.name} 먹는 소리 최고예요`, '솜이 볼 빵빵한 거 너무 귀여워ㅠ', mode === 'store' ? '편의점 먹방 또 해 주세요!' : mode === 'cook' ? '솜이 요리 채널 만들어 주세요!' : '배달 먹방 또 해 주세요!']) },
     ];
     lines.forEach((l, i) => {
       const m = pushChat(l.text, { target: cm });
@@ -2000,6 +2188,7 @@
 
     $('rOk').onclick = () => {
       setCoins(coins + donation + bonus);
+      if (mode === 'cook') { if (success) newOrder(); transition(() => openCook(cook.dish, true)); return; }   // 요리는 그 메뉴 화면으로 복귀 + 새 재료 해금
       transition(() => { show('select'); newOrder(); });
     };
   }
@@ -2013,6 +2202,580 @@
     };
     requestAnimationFrame(step);
   }
+
+  // ===================== 요리 =====================
+  const COOK_MENUS = [
+    { id: 'chicken',  name: '치킨',   cat: '한식', img: 'assets/food_fried_chicken.png', ready: true },
+    { id: 'school',   name: '급식',   cat: '한식', img: 'assets/menu_school.png' },
+    { id: 'sushi',    name: '스시',   cat: '일식', img: 'assets/food_sushi.png' },
+    { id: 'dosirak',  name: '도시락', cat: '일식', img: 'assets/menu_dosirak.png' },
+    { id: 'malatang', name: '마라탕', cat: '중식', img: 'assets/food_malatang.png', ready: true },
+    { id: 'tanghulu', name: '탕후루', cat: '중식', img: 'assets/menu_tanghulu.png' },
+    { id: 'pizza',    name: '피자',   cat: '양식', img: 'assets/food_pizza.png' },
+    { id: 'jelly',    name: '젤리',   cat: '양식', img: 'assets/menu_jelly.png' },
+  ];
+  // 메뉴별 재료: 앞쪽 base개는 처음부터 열림, 나머지는 그 메뉴 먹방을 끝낼 때마다 1개씩 해금
+  const COOK_ITEMS = {
+    malatang: { base: 4, items: [
+      { id: 'bokchoy', name: '청경채' }, { id: 'fishball', name: '피쉬볼' }, { id: 'noodle', name: '넓적당면' }, { id: 'beef', name: '소고기' },
+      { id: 'lotus', name: '연근' }, { id: 'quail', name: '메추리알' }, { id: 'bunmoja', name: '분모자' }, { id: 'crab', name: '크래미' }] },
+    chicken: { base: 1, items: [
+      { id: 'yangnyeom', name: '양념 소스', img: 'assets/sauce_soy.png', filter: 'hue-rotate(-18deg) saturate(2.4) brightness(1.15)', tint: 'sepia(.35) saturate(2.2) hue-rotate(-25deg)', dish: 'food_yangnyeom', label: '양념' },
+      { id: 'soy', name: '간장 소스', img: 'assets/sauce_soy.png', tint: 'brightness(.72) saturate(1.3)', dish: 'chk_soy', label: '간장' },
+      { id: 'honey', name: '허니버터', img: 'assets/sauce_honey.png', tint: 'saturate(1.5) brightness(1.12)', dish: 'chk_honey', label: '허니버터' },
+      { id: 'cheese', name: '치즈 가루', img: 'assets/sauce_cheese.png', tint: 'brightness(1.18) saturate(.85)', dish: 'chk_cheese', label: '치즈' },
+      { id: 'green', name: '파채', img: 'assets/topping_green.png', topping: true }] },
+  };
+  const cookUnlocked = { malatang: COOK_ITEMS.malatang.base, chicken: COOK_ITEMS.chicken.base };
+  const itemImg = it => it.img || `assets/mala_${it.id}.png`;
+  const STEP_NAMES = { malatang: ['썰기', '끓이기', '젓기'], chicken: ['튀김옷', '튀기기', '양념'] };
+  const RAW_F = 'saturate(.35) sepia(.4) hue-rotate(-35deg) brightness(1.22)';   // 튀기기 전 생닭 색
+  const BATTER_F = 'grayscale(1) brightness(2.1) contrast(.55)';                // 튀김옷 입힌 색 (하얗게)
+  const MAX_PORTION = 12, CHOPS = 4;
+  const kStage = $('kStage');
+  let cook = null, cookLoop = 0, cookPlate = null;
+
+  // --- 요리 화면 도우미 ---
+  function kObj(src, left, top, w, h = w) {
+    const d = document.createElement('div');
+    d.className = 'obj';
+    Object.assign(d.style, { left: left + 'cqw', top: top + 'cqw', width: w + 'cqw', height: h + 'cqw' });
+    d.innerHTML = `<img src="${src}" alt="">`;
+    kStage.appendChild(d);
+    return d;
+  }
+  function kAdd(html, style, cls) {
+    const d = document.createElement('div');
+    d.className = cls; d.innerHTML = html;
+    Object.assign(d.style, style);
+    kStage.appendChild(d);
+    return d;
+  }
+  const kGuide = t => { $('kGuide').textContent = t; };
+  const kChat = t => pushChat(t, { target: $('kChat') });
+  const kCam = (s, t) => faceCam(s, t, $('kCam'));
+  function toastIn(id, msg) { const t = $(id); t.textContent = msg; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); }
+  const kToast = msg => toastIn('kToast', msg);
+  function kNext(label, enabled, fn) { const b = $('kNext'); b.hidden = !label; b.textContent = label || ''; b.disabled = !enabled; b.onclick = fn || null; }
+  function kPop(text, x, y, color) {
+    const t = document.createElement('div');
+    t.className = 'nyam over'; t.textContent = text;
+    Object.assign(t.style, { left: x + 'cqw', top: y + 'cqw', zIndex: 35 });
+    if (color) t.style.color = color;
+    $('cook').appendChild(t);
+    setTimeout(() => t.remove(), 750);
+  }
+  function kCrumbs(x, y, colors, n = 6) {
+    const cq = $('stage').getBoundingClientRect().width / 100;
+    for (let i = 0; i < n; i++) {
+      const c = document.createElement('span');
+      c.className = 'crumb over'; c.style.background = pick(colors);
+      Object.assign(c.style, { left: x + 'cqw', top: y + 'cqw', zIndex: 34 });
+      $('cook').appendChild(c);
+      const ang = Math.random() * Math.PI * 2, dist = cq * (4 + Math.random() * 7);
+      c.animate([{ transform: 'translate(0,0)', opacity: 1 }, { transform: `translate(${Math.cos(ang) * dist}px, ${Math.sin(ang) * dist}px)`, opacity: 0 }], { duration: 500, easing: 'ease-out' }).onfinish = () => c.remove();
+    }
+  }
+  function kGauge(left, top, width, zones) {
+    return kAdd(zones.map(z => `<div class="zone" style="left:${z[0]}%;width:${z[1] - z[0]}%;background:${z[2]}"></div>`).join('') + '<div class="fill"></div><div class="mark" hidden></div>',
+      { left: left + 'cqw', top: top + 'cqw', width: width + 'cqw' }, 'k-gauge');
+  }
+  function setSteps(i) {
+    $('kSteps').innerHTML = STEP_NAMES[cook.dish].map((n, k) => `<span class="${k < i ? 'done' : k === i ? 'on' : ''}">${k < i ? '✔' : k + 1} ${n}</span>`).join('');
+  }
+  function resetStage(step) {
+    cookLoop++;
+    kStage.innerHTML = '';
+    cook.step = step;
+    setSteps(step);
+    kGuide(''); kNext(null);
+  }
+  const capPtr = (el, e) => { try { el.setPointerCapture(e.pointerId); } catch (_) {} };   // 손가락이 영역 밖으로 나가도 계속 추적
+  // 끓이기·튀기기용 반복 타이머 (단계가 바뀌면 자동으로 멈춤, fn이 false를 돌려주면 끝)
+  function kLoop(fn) {
+    const id = cookLoop;
+    let last = performance.now();
+    const h = setInterval(() => {
+      if (id !== cookLoop) { clearInterval(h); return; }
+      const t = performance.now(), dt = Math.min(.05, (t - last) / 1000); last = t;
+      if (fn(dt) === false) clearInterval(h);
+    }, 30);
+  }
+  // 빙글빙글 젓기: area 위에서 원을 그리며 드래그 → 누적 회전량
+  function bindStir(area, center, need, onMove, onDone) {
+    let last = null, acc = 0, half = 0;
+    const ang = e => { const c = center(); return Math.atan2(e.clientY - c.y, e.clientX - c.x); };
+    area.addEventListener('pointerdown', e => { e.preventDefault(); capPtr(area, e); last = ang(e); onMove(0, e, Math.min(1, acc / need)); });
+    area.addEventListener('pointermove', e => {
+      if (last === null || acc >= need) return;
+      const a = ang(e); let d = a - last;
+      if (d > Math.PI) d -= Math.PI * 2; if (d < -Math.PI) d += Math.PI * 2;
+      last = a; acc += Math.abs(d);
+      onMove(d, e, Math.min(1, acc / need));
+      if (Math.floor(acc / Math.PI) > half) { half = Math.floor(acc / Math.PI); kPop(pick(['휘휘~', '빙글빙글!', '살살~']), 50, 60, '#e0702a'); }
+      if (acc >= need) { last = null; onDone(); }
+    });
+    const up = () => { last = null; };
+    area.addEventListener('pointerup', up); area.addEventListener('pointercancel', up);
+  }
+  // 국자를 손가락 위치로
+  function ladleTo(ladle, e) {
+    const s = $('stage').getBoundingClientRect();
+    ladle.style.left = (e.clientX - s.left) + 'px'; ladle.style.top = (e.clientY - s.top) + 'px';
+  }
+
+  // --- 메뉴판 ---
+  function openCookMenu() {
+    $('kmCoins').textContent = fmt(coins);
+    $('kmOrder').hidden = !(currentOrder && currentOrder.type === 'cook');
+    $('kmOrderText').textContent = currentOrder ? currentOrder.text : '';
+    $('kmOrderAvatar').src = $('orderAvatar').src;
+    renderCookMenu();
+    show('cookMenu');
+  }
+  function renderCookMenu() {
+    $('kmGrid').innerHTML = '';
+    COOK_MENUS.forEach(m => {
+      const b = document.createElement('button');
+      const info = COOK_ITEMS[m.id];
+      b.className = 'km-card ' + (m.ready ? 'ready' : 'soon');
+      b.innerHTML = `<div class="tile"><img src="${m.img}" alt=""><span class="cat">${m.cat}</span></div><span class="name">${m.name}</span>` +
+        `<span class="prog">${info ? `재료 ${cookUnlocked[m.id]}/${info.items.length} 열림` : '곧 만나요!'}</span>`;
+      b.onclick = () => (m.ready ? openCook(m.id) : toastIn('kmToast', `${m.name}는 준비 중이에요!`));
+      $('kmGrid').appendChild(b);
+    });
+  }
+  $('kmBack').addEventListener('click', () => show('select'));
+  $('kBack').addEventListener('click', () => { cookLoop++; renderCookMenu(); show('cookMenu'); });
+
+  // --- 요리 시작 (justAte: 먹방을 끝내고 돌아온 경우 → 새 재료 해금 연출) ---
+  function openCook(dish, justAte = false) {
+    const name = COOK_MENUS.find(m => m.id === dish).name;
+    cook = { dish, name, step: 0 };
+    $('kTitle').textContent = `${name} 만들기`;
+    $('kDone').hidden = true; $('kUnlock').hidden = true;
+    $('kChat').innerHTML = '';
+    show('cook');
+    kChat(justAte ? `${name} 또 만들어 주세요!!` : `오늘은 ${name} 만들기!`);
+    startFaceCamIdle($('kCam'), 'cook');
+    (dish === 'malatang' ? malaChop : chkBatter)();
+    if (justAte && cookUnlocked[dish] < COOK_ITEMS[dish].items.length) setTimeout(() => revealUnlock(dish), 450);
+  }
+  const K_CHATS = { malatang: ['마라탕 재료 많이 넣어요!', '분모자 넣어 주세요ㅠㅠ', '맵기 3단계 가즈아🔥', '냄비 넘치겠다ㅋㅋ', '칼질 소리 ASMR🎧'],
+                    chicken: ['치킨은 사랑입니다', '튀기는 소리 미쳤다🎧', '양념 반 후라이드 반!', '바삭바삭 가즈아', '황금빛으로 튀겨 주세요!'] };
+  setInterval(() => { if (!$('cook').classList.contains('hidden') && $('kDone').hidden) kChat(pick(K_CHATS[cook.dish])); }, 2700);
+
+  // 새 재료 해금: 닫힌 뚜껑이 덜컹거리다 열리며 재료 등장
+  function revealUnlock(dish) {
+    const it = COOK_ITEMS[dish].items[cookUnlocked[dish]];
+    const u = $('kUnlock'), box = u.querySelector('.k-uitem');
+    $('kUImg').src = itemImg(it); $('kUImg').style.filter = it.filter || '';
+    $('kUName').textContent = it.name;
+    box.className = 'k-uitem'; u.classList.remove('revealed'); u.hidden = false;
+    setTimeout(() => box.classList.add('shake'), 350);
+    setTimeout(() => { box.classList.remove('shake'); box.classList.add('open'); u.classList.add('revealed'); kCam('wow', '새 재료다!'); }, 1000);
+    let closed = false;
+    const close = () => {
+      if (closed) return; closed = true;
+      u.hidden = true; u.onclick = null;
+      cookUnlocked[dish]++;
+      kChat(`${it.name} 해금 축하해요🎉`);
+      if (dish === 'malatang' && cook.step === 0) renderMalaTray(it.id);
+    };
+    setTimeout(() => { u.onclick = close; }, 1300);
+    setTimeout(close, 3300);
+  }
+
+  // ===== 마라탕 ① 재료 담고 썰기 =====
+  function malaChop() {
+    const c = cook;
+    resetStage(0);
+    Object.assign(c, { portions: 0, items: [], chili: 0, busy: null, chops: 0 });
+    c.pot = kObj('assets/tool_pot.png', 3, 57, 44);
+    c.potIn = kAdd('', { left: '3cqw', top: '57cqw', width: '44cqw', height: '44cqw' }, 'k-in');
+    c.badge = kAdd('0인분', { left: '25cqw', top: '98cqw' }, 'k-badge');
+    c.board = kObj('assets/tool_board.png', 50, 66, 46, 46); c.board.classList.add('hit');
+    c.onBoard = kObj('', 61, 73, 24, 24); c.onBoard.hidden = true;
+    c.knife = kObj('assets/tool_knife.png', 76, 60, 22, 22); c.knife.querySelector('img').classList.add('k-knife');
+    c.board.addEventListener('pointerdown', e => { e.preventDefault(); chopTap(); });
+    renderMalaTray();
+    kGuide('재료를 눌러 도마에 올려요!');
+    kNext('다 넣었어 ▶', false, malaBoil);
+  }
+  function renderMalaTray(popId) {
+    kStage.querySelectorAll('.k-slot').forEach(s => s.remove());
+    COOK_ITEMS.malatang.items.forEach((it, i) => {
+      const open = i < cookUnlocked.malatang;
+      const s = document.createElement('button');
+      s.className = 'k-slot' + (open ? '' : ' locked') + (it.id === popId ? ' pop' : '');
+      Object.assign(s.style, { left: (3 + (i % 4) * 24.3) + 'cqw', top: (116 + Math.floor(i / 4) * 23.5) + 'cqw' });
+      s.innerHTML = open ? `<img src="${itemImg(it)}" alt=""><span>${it.name}</span>` : '<img src="assets/cook_lid.png" alt=""><span>🔒 ???</span>';
+      s.onclick = () => (open ? pickIngredient(it, s) : kToast('먹방을 끝낼 때마다 새 재료가 열려요!'));
+      kStage.appendChild(s);
+    });
+  }
+  function pickIngredient(it, slot) {
+    const c = cook;
+    if (c.busy) { kToast('도마 위 재료부터 썰어 주세요!'); return; }
+    if (c.portions >= MAX_PORTION) { kToast('냄비가 꽉 찼어요! (최대 12인분)'); return; }
+    c.busy = it; c.chops = 0;
+    const img = c.onBoard.querySelector('img');
+    img.src = itemImg(it);
+    c.onBoard.hidden = false; c.onBoard.style.visibility = 'hidden';
+    flyTo(slot.querySelector('img'), c.onBoard, 380, () => { c.onBoard.style.visibility = ''; });
+    kGuide(`도마를 톡톡! 썰어 주세요 (0/${CHOPS})`);
+  }
+  function chopTap() {
+    const c = cook;
+    if (!c.busy || c.chops >= CHOPS) return;
+    c.chops++;
+    const kn = c.knife.querySelector('img');
+    kn.classList.add('chop'); setTimeout(() => kn.classList.remove('chop'), 90);
+    kPop(pick(['탁!', '탁탁!', '쓱싹!']), 74, 70, '#e0702a');
+    kCrumbs(73, 85, ['#9be07a', '#fff3c4', '#ffb3a8']);
+    c.onBoard.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.08,.9)' }, { transform: 'scale(1)' }], { duration: 160 });
+    if (c.chops < CHOPS) { kGuide(`도마를 톡톡! 썰어 주세요 (${c.chops}/${CHOPS})`); return; }
+    const it = c.busy, img = c.onBoard.querySelector('img');
+    img.src = `assets/mala_${it.id}_cut.png`;
+    kGuide('');
+    setTimeout(() => {
+      // 썬 재료가 냄비로 쏙 (많이 넣을수록 위로 수북하게 쌓임)
+      const p = document.createElement('img');
+      p.src = img.src;
+      p.style.left = (22 + Math.random() * 56) + '%';
+      p.style.top = (44 - Math.min(c.portions, 12) * 2.4 - Math.random() * 8) + '%';
+      p.style.visibility = 'hidden';
+      c.potIn.appendChild(p);
+      flyTo(img, p, 420, () => { p.style.visibility = ''; c.pot.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.05,.95)' }, { transform: 'scale(1)' }], { duration: 220 }); });
+      c.onBoard.hidden = true; c.busy = null;
+      c.portions++; c.items.push(it.id);
+      c.badge.textContent = `${c.portions}인분`;
+      kCam(c.portions % 4 === 0 ? 'wow' : 'excited', c.portions % 4 === 0 ? `${c.portions}인분!!` : pick(['맛있겠다!', '쏙!', '더 넣자~']));
+      if (Math.random() < .5) kChat(pick([`${it.name} 좋아요!`, `${c.portions}인분 실화냐ㅋㅋ`, '냄비 터지겠다ㄷㄷ', '칼질 장인👏']));
+      kNext('다 넣었어 ▶', true, malaBoil);
+      kGuide(c.portions >= MAX_PORTION ? '냄비가 꽉 찼어요! 끓이러 가요' : '재료를 더 넣을수록 거대해져요!');
+    }, 230);
+  }
+
+  // ===== 마라탕 ② 맵기 넣고 끓이기 (불 세기 유지) =====
+  const SOUP = ['#f6d58f', '#f5a25a', '#ef6b3b', '#d9311e'];
+  function potWithItems(left, top, w, soupBox) {
+    const c = cook;
+    c.pot = kObj('assets/tool_pot.png', left, top, w);
+    c.soup = kAdd('', { left: soupBox[0] + 'cqw', top: soupBox[1] + 'cqw', width: soupBox[2] + 'cqw', height: soupBox[3] + 'cqw', background: SOUP[c.chili], opacity: .9 }, 'k-soup');
+    c.potIn = kAdd('', { left: soupBox[0] + 'cqw', top: soupBox[1] + 'cqw', width: soupBox[2] + 'cqw', height: soupBox[3] + 'cqw' }, 'k-in');
+    c.floaters = c.items.map(id => {
+      const p = document.createElement('img');
+      p.src = `assets/mala_${id}_cut.png`;
+      const f = { el: p, r: .25 + Math.random() * .6, th: Math.random() * Math.PI * 2 };
+      c.potIn.appendChild(p);
+      return f;
+    });
+    placeFloaters(0);
+  }
+  function placeFloaters(rot) {
+    cook.floaters.forEach(f => { f.el.style.left = (50 + Math.cos(f.th + rot) * f.r * 42) + '%'; f.el.style.top = (50 + Math.sin(f.th + rot) * f.r * 34) + '%'; });
+  }
+  function malaBoil() {
+    const c = cook;
+    resetStage(1);
+    kObj('assets/tool_stove.png', 24, 90, 52);
+    potWithItems(16, 50, 68, [26, 67, 48, 20]);
+    const flame = kAdd('🔥', { left: '50cqw', top: '109cqw' }, 'k-flame');
+    // 맵기 (고춧가루 병을 누를 때마다 1단계, 최대 3)
+    const jar = kObj('assets/tool_chili.png', 77, 50, 21); jar.classList.add('hit');
+    const chiliLabel = kAdd('순한맛', { left: '87cqw', top: '71cqw' }, 'k-badge');
+    jar.addEventListener('click', () => {
+      if (c.chili >= 3) { kToast('맵기는 3단계까지!'); return; }
+      c.chili++;
+      c.soup.style.background = SOUP[c.chili];
+      chiliLabel.textContent = `맵기 ${'🌶️'.repeat(c.chili)}`;
+      jar.animate([{ transform: 'rotate(0)' }, { transform: 'rotate(-35deg)' }, { transform: 'rotate(0)' }], { duration: 400 });
+      kCrumbs(50, 76, ['#e8341c', '#ff6a3d', '#b81e10'], 10);
+      kCam(c.chili === 3 ? 'wow' : 'excited', ['', '살짝 매콤~', '매워진다!', '불맛 MAX!!'][c.chili]);
+      kChat(['', '맵기 1단계 좋아요', '2단계 가즈아🔥', '3단계는 위험해ㄷㄷ'][c.chili]);
+    });
+    kAdd('불 세기 (초록 칸 유지!)', { left: '37cqw', top: '142cqw' }, 'k-glabel');
+    const heatG = kGauge(5, 147, 64, [[55, 80, '#bff0d8'], [88, 100, '#ffd0d0']]);
+    heatG.querySelector('.fill').style.display = 'none';
+    const mark = heatG.querySelector('.mark'); mark.hidden = false;
+    const progLabel = kAdd('보글보글 0%', { left: '37cqw', top: '156cqw' }, 'k-glabel');
+    const progG = kGauge(5, 161, 64, []);
+    const fill = progG.querySelector('.fill');
+    const hold = document.createElement('button');
+    hold.className = 'k-hold'; hold.innerHTML = '🔥<br>꾹!';
+    Object.assign(hold.style, { left: '74cqw', top: '145cqw', width: '22cqw', height: '22cqw' });
+    kStage.appendChild(hold);
+    let heat = 10, prog = 0, holding = false, bubT = 0, warnT = 0;
+    hold.addEventListener('pointerdown', e => { e.preventDefault(); capPtr(hold, e); holding = true; hold.classList.add('on'); });
+    const up = () => { holding = false; hold.classList.remove('on'); };
+    hold.addEventListener('pointerup', up); hold.addEventListener('pointercancel', up);
+    kGuide('🔥 버튼을 꾹 눌러 불을 키워요! 초록 칸 유지');
+    const need = 4 + c.portions * .3;           // 많이 넣을수록 오래 끓여야 함
+    kLoop(dt => {
+      heat = Math.max(0, Math.min(100, heat + (holding ? 50 : -32) * dt));
+      const good = heat >= 55 && heat <= 80;
+      if (good) prog += 100 / need * dt;
+      if (heat > 88) {
+        prog = Math.max(0, prog - 12 * dt); warnT -= dt;
+        if (warnT <= 0) { warnT = .8; kPop('넘친다!!', 50, 60, '#ff3b2f'); c.pot.classList.remove('k-shake'); void c.pot.offsetWidth; c.pot.classList.add('k-shake'); }
+      }
+      mark.style.left = heat + '%';
+      fill.style.width = Math.min(100, prog) + '%';
+      progLabel.textContent = `보글보글 ${Math.floor(Math.min(100, prog))}%`;
+      flame.style.transform = `translate(-50%, -50%) scale(${.3 + heat / 60})`;
+      flame.style.opacity = heat > 4 ? 1 : .2;
+      kGuide(heat < 55 ? '🔥 꾹 눌러 불을 키워요!' : good ? '좋아요! 이대로 보글보글~' : '너무 세요! 손을 떼요!');
+      bubT -= dt * heat / 22;
+      if (bubT <= 0 && heat > 30) {
+        bubT = .22;
+        const b = document.createElement('span'); b.className = 'k-bubble';
+        Object.assign(b.style, { left: (20 + Math.random() * 60) + '%', top: (25 + Math.random() * 50) + '%' });
+        c.soup.appendChild(b); setTimeout(() => b.remove(), 800);
+      }
+      if (prog >= 100) { kGuide(''); kPop('보글보글 완성!', 50, 58, '#e0702a'); kCam('excited', '다 끓었다!'); setTimeout(malaStir, 800); return false; }
+    });
+  }
+
+  // ===== 마라탕 ③ 국자로 빙글빙글 젓기 =====
+  function malaStir() {
+    const c = cook;
+    resetStage(2);
+    potWithItems(6, 54, 88, [19, 75, 62, 25]);   // 국물은 냄비 테두리보다 조금 아래
+    const area = kAdd('', { left: '6cqw', top: '54cqw', width: '88cqw', height: '66cqw' }, 'obj hit');
+    const ladle = kAdd('<img src="assets/tool_ladle.png" alt="" style="width:100%;height:100%;object-fit:contain">', { left: '62cqw', top: '84cqw' }, 'k-ladle');
+    kAdd('빙글빙글', { left: '50cqw', top: '146cqw' }, 'k-glabel');
+    const fill = kGauge(15, 151, 70, []).querySelector('.fill');
+    kGuide('냄비 위에서 빙글빙글 원을 그려 저어요!');
+    let rot = 0;
+    const center = () => { const r = c.soup.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    bindStir(area, center, Math.PI * 2 * (2 + c.portions * .15), (d, e, k = 0) => {
+      rot += d; placeFloaters(rot); ladleTo(ladle, e); fill.style.width = k * 100 + '%';
+    }, () => { kPop('완성!!', 50, 60, '#ff5c86'); setTimeout(finishMala, 500); });
+  }
+  function finishMala() {
+    const c = cook, big = c.portions >= 6;
+    const S = big ? ['_big', '_big2', '_bighalf', '_big1'] : ['', '_half'];
+    showDone({
+      food: { id: 'malatang', name: '마라탕', spicy: c.chili > 0, emo: 'malatang' },
+      img: `assets/food_malatang${big ? '_big' : ''}.png`,
+      stages: S.map(s => `assets/food_malatang${s}.png`), empty: 'assets/empty_bowl.png',
+      w: Math.min(96, 64 + c.portions * 2.7), size: c.portions,
+      sub: `${c.portions}인분 · ${c.chili ? '맵기 ' + '🌶️'.repeat(c.chili) : '순한맛'} · 재료 ${new Set(c.items).size}종`,
+    });
+  }
+
+  // ===== 치킨 ① 닭 넣고 튀김옷 입히기 (문지르기) =====
+  function makePiece(parent, x, y) {
+    const w = document.createElement('span');
+    w.className = 'k-pc';
+    w.innerHTML = `<img src="assets/chk_fried.png" alt="" style="filter:${RAW_F}"><img src="assets/chk_fried.png" alt="" style="filter:${BATTER_F};opacity:0"><img src="assets/chk_fried.png" alt="" style="opacity:0">`;
+    Object.assign(w.style, { left: x + '%', top: y + '%', rotate: (Math.random() * 80 - 40) + 'deg' });
+    parent.appendChild(w);
+    return w;
+  }
+  function chkBatter() {
+    const c = cook;
+    resetStage(0);
+    Object.assign(c, { pieces: [], sauce: null, topping: false, fry: 0 });
+    const plate = kObj('assets/chk_raw.png', 3, 60, 40); plate.classList.add('hit');
+    kAdd('눌러서 닭 넣기', { left: '23cqw', top: '98cqw' }, 'k-badge');
+    kObj('assets/tool_flour.png', 8, 106, 28);
+    kAdd('튀김가루', { left: '22cqw', top: '131cqw' }, 'k-badge');
+    c.bowl = kObj('assets/tool_mixbowl.png', 44, 60, 54);
+    c.bowlIn = kAdd('', { left: '44cqw', top: '60cqw', width: '54cqw', height: '54cqw' }, 'k-in');
+    c.badge = kAdd('0조각', { left: '71cqw', top: '110cqw' }, 'k-badge');
+    const rub = kAdd('', { left: '44cqw', top: '60cqw', width: '54cqw', height: '50cqw' }, 'obj hit');
+    kAdd('튀김옷', { left: '50cqw', top: '140cqw' }, 'k-glabel');
+    c.coatFill = kGauge(15, 145, 70, []).querySelector('.fill');
+    plate.addEventListener('click', () => {
+      if (c.pieces.length >= MAX_PORTION) { kToast('그릇이 꽉 찼어요! (최대 12조각)'); return; }
+      const n = c.pieces.length;
+      const el = makePiece(c.bowlIn, 26 + Math.random() * 48, 52 - Math.min(n, 12) * 1.3 - Math.random() * 8);   // 그릇 안쪽, 많을수록 수북하게
+      el.style.visibility = 'hidden';
+      flyTo(plate.querySelector('img'), el, 380, () => { el.style.visibility = ''; });
+      c.pieces.push({ el, coat: 0 });
+      c.badge.textContent = `${c.pieces.length}조각`;
+      kCam(c.pieces.length % 4 === 0 ? 'wow' : 'excited', c.pieces.length % 4 === 0 ? `${c.pieces.length}조각!!` : pick(['닭 추가!', '많이 많이~', '바삭하게!']));
+      updateCoat();
+    });
+    let lastP = null;
+    rub.addEventListener('pointerdown', e => { e.preventDefault(); capPtr(rub, e); lastP = { x: e.clientX, y: e.clientY }; });
+    rub.addEventListener('pointermove', e => {
+      if (!lastP || !c.pieces.length) return;
+      const cq = $('stage').getBoundingClientRect().width / 100;
+      const d = Math.hypot(e.clientX - lastP.x, e.clientY - lastP.y) / cq;
+      lastP = { x: e.clientX, y: e.clientY };
+      c.pieces.forEach(p => { p.coat = Math.min(1, p.coat + d / 160); });
+      if (Math.random() < d / 12) kCrumbs(71, 82, ['#ffffff', '#fff3d6', '#f3e6c8'], 3);
+      updateCoat();
+    });
+    const up = () => { lastP = null; }; rub.addEventListener('pointerup', up); rub.addEventListener('pointercancel', up);
+    kGuide('닭을 눌러 그릇에 넣어요!');
+    kNext('튀기러 가기 ▶', false, chkFry);
+  }
+  function updateCoat() {
+    const c = cook, n = c.pieces.length;
+    c.pieces.forEach(p => { p.el.children[1].style.opacity = p.coat; });
+    const avg = n ? c.pieces.reduce((s, p) => s + p.coat, 0) / n : 0;
+    c.coatFill.style.width = avg * 100 + '%';
+    const done = n > 0 && c.pieces.every(p => p.coat >= 1);
+    if (done && !c.coated) { kPop('튀김옷 완성!', 71, 70, '#e0702a'); kChat('하얗게 코팅됐다ㅋㅋ'); }
+    c.coated = done;
+    kNext('튀기러 가기 ▶', done, chkFry);
+    kGuide(!n ? '닭을 눌러 그릇에 넣어요!' : done ? '닭을 더 넣거나 튀기러 가요!' : '그릇을 문질러 튀김옷을 입혀요!');
+  }
+
+  // ===== 치킨 ② 튀기기 (황금빛일 때 건지기) =====
+  function chkFry() {
+    const c = cook;
+    resetStage(1);
+    kObj('assets/tool_fryer.png', 6, 54, 88);
+    // 튀김기 바구니 위를 기름 표면으로 덮고 그 위에 닭을 띄움
+    kAdd('', { left: '18cqw', top: '64cqw', width: '62cqw', height: '27cqw', background: 'radial-gradient(ellipse at 50% 40%, #ffe08a, #f2b544 60%, #d9922a)', boxShadow: 'inset 0 1cqw 2cqw rgba(160,90,20,.35)' }, 'k-soup');
+    const oil = kAdd('', { left: '20cqw', top: '64cqw', width: '58cqw', height: '27cqw' }, 'k-in');
+    const pcs = c.pieces.map(() => {
+      const el = makePiece(oil, 14 + Math.random() * 72, 30 + Math.random() * 45);
+      el.style.width = el.style.height = '16cqw';
+      el.children[0].style.opacity = 0; el.children[1].style.opacity = 1;
+      return el;
+    });
+    kAdd('튀김 정도', { left: '50cqw', top: '133cqw' }, 'k-glabel');
+    const g = kGauge(10, 138, 80, [[0, 60, '#efe7df'], [60, 85, '#ffe08a'], [85, 100, '#ffc0b0']]);
+    g.querySelector('.fill').style.display = 'none';
+    const mark = g.querySelector('.mark'); mark.hidden = false;
+    kAdd('덜 익음', { left: '30cqw', top: '144.5cqw' }, 'k-glabel');
+    kAdd('황금빛!', { left: '68cqw', top: '144.5cqw' }, 'k-glabel');
+    const btn = document.createElement('button');
+    btn.className = 'k-hold'; btn.textContent = '건지기!';
+    Object.assign(btn.style, { left: '34cqw', top: '150cqw', width: '32cqw', height: '22cqw', borderRadius: '6cqw' });
+    kStage.appendChild(btn);
+    kGuide('치이익~ 황금빛이 되면 건져요!');
+    kPop('치이익~', 50, 62, '#e0702a');
+    let lvl = 0, bubT = 0, ended = false;
+    const end = grade => {
+      if (ended) return; ended = true;
+      c.grade = grade;
+      const msg = { gold: ['완벽한 황금빛!!', 'wow'], burnt: ['앗… 조금 탔다', 'sad'] }[grade];
+      kPop(msg[0], 50, 60, grade === 'gold' ? '#f0a400' : '#8a5a3a');
+      kCam(msg[1], grade === 'gold' ? '바삭바삭!' : '히잉…');
+      kChat(grade === 'gold' ? '튀김 장인 등극👑' : '살짝 탄 것도 맛있어요ㅋㅋ');
+      pcs.forEach((el, i) => el.animate([{ translate: '0 0' }, { translate: '0 -14cqw', opacity: 0 }], { duration: 500, delay: i * 30, fill: 'forwards' }));
+      setTimeout(chkSauce, 900);
+    };
+    btn.addEventListener('click', () => {
+      if (lvl < 60) { kPop('아직 덜 익었어요!', 50, 60, '#8a5a3a'); return; }
+      end(lvl <= 85 ? 'gold' : 'burnt');
+    });
+    kLoop(dt => {
+      if (ended) return false;
+      lvl += 100 / (5 + c.pieces.length * .15) * dt;
+      mark.style.left = Math.min(100, lvl) + '%';
+      const k = Math.max(0, Math.min(1, (lvl - 20) / 45));
+      const burn = Math.max(0, lvl - 85) / 40;
+      pcs.forEach(el => { el.children[2].style.opacity = k; el.style.filter = burn ? `brightness(${1 - burn * .6}) saturate(${1 + burn})` : ''; });
+      bubT -= dt;
+      if (bubT <= 0) {
+        bubT = .12;
+        const b = document.createElement('span'); b.className = 'k-bubble';
+        Object.assign(b.style, { left: (5 + Math.random() * 90) + '%', top: (10 + Math.random() * 80) + '%', width: '1.8cqw', height: '1.8cqw', background: 'rgba(255,240,180,.8)' });
+        oil.appendChild(b); setTimeout(() => b.remove(), 800);
+      }
+      if (lvl >= 112) { end('burnt'); return false; }
+    });
+  }
+
+  // ===== 치킨 ③ 소스·토핑 고르고 버무리기 =====
+  function chkSauce() {
+    const c = cook;
+    resetStage(2);
+    c.bowl = kObj('assets/tool_mixbowl.png', 12, 56, 76);
+    const inner = kAdd('', { left: '24cqw', top: '72cqw', width: '52cqw', height: '26cqw' }, 'k-in');
+    c.mix = c.pieces.map(() => {
+      const el = makePiece(inner, 0, 0);
+      el.style.width = el.style.height = '16cqw';
+      el.children[0].style.opacity = 0; el.children[2].style.opacity = 1;
+      if (c.grade === 'burnt') el.style.filter = 'brightness(.7) saturate(1.4)';
+      return { el, r: .2 + Math.random() * .7, th: Math.random() * Math.PI * 2 };
+    });
+    const place = rot => c.mix.forEach(f => { f.el.style.left = (50 + Math.cos(f.th + rot) * f.r * 42) + '%'; f.el.style.top = (50 + Math.sin(f.th + rot) * f.r * 36) + '%'; });
+    place(0);
+    const green = kObj('assets/topping_green.png', 38, 66, 24); green.hidden = true;
+    kAdd('버무리기', { left: '50cqw', top: '113cqw' }, 'k-glabel');
+    const fill = kGauge(15, 118, 70, []).querySelector('.fill');
+    // 소스 칸 (열린 것만 고를 수 있음)
+    const items = COOK_ITEMS.chicken.items;
+    items.forEach((it, i) => {
+      const open = i < cookUnlocked.chicken;
+      const s = document.createElement('button');
+      s.className = 'k-slot' + (open ? '' : ' locked');
+      Object.assign(s.style, { left: (2.5 + i * 19.2) + 'cqw', top: '128cqw', width: '18cqw', height: '21cqw' });
+      s.innerHTML = open ? `<img src="${itemImg(it)}" alt="" style="width:13cqw;height:13cqw;filter:${it.filter || 'none'}"><span>${it.name}</span>` : '<img src="assets/cook_lid.png" alt="" style="width:13cqw;height:13cqw"><span>🔒 ???</span>';
+      s.onclick = () => {
+        if (!open) { kToast('먹방을 끝낼 때마다 새 재료가 열려요!'); return; }
+        if (it.topping) { c.topping = !c.topping; green.hidden = !c.topping; s.classList.toggle('sel', c.topping); kCam('excited', c.topping ? '파채 듬뿍!' : '파채 빼기'); return; }
+        kStage.querySelectorAll('.k-slot.sauce').forEach(x => x.classList.remove('sel'));
+        s.classList.add('sel');
+        c.sauce = it;
+        inner.style.filter = it.tint;
+        if (c.mixed) { kCam('excited', `${it.label}로 변경!`); return; }   // 이미 버무렸으면 소스만 바꿈
+        kCrumbs(50, 74, it.id === 'cheese' ? ['#ffe27a', '#fff3b0'] : it.id === 'soy' ? ['#5a2f1c', '#8a4a2a'] : it.id === 'honey' ? ['#ffc94a', '#ffe08a'] : ['#e8341c', '#ff6a3d'], 12);
+        kCam('excited', `${it.label}!`);
+        kGuide('그릇 위에서 빙글빙글 버무려요!');
+        kNext('버무려 주세요', false, null);
+      };
+      if (!it.topping) s.classList.add('sauce');
+      kStage.appendChild(s);
+    });
+    const area = kAdd('', { left: '12cqw', top: '56cqw', width: '76cqw', height: '52cqw' }, 'obj hit');
+    let rot = 0;
+    const center = () => { const r = inner.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; };
+    bindStir(area, center, Math.PI * 2 * (1.5 + c.pieces.length * .1), (d, e, k = 0) => {
+      if (!c.sauce) return;
+      rot += d; place(rot); fill.style.width = k * 100 + '%';
+    }, () => { if (!c.sauce) return; c.mixed = true; kPop('양념 완성!', 50, 60, '#ff5c86'); kNext('완성 ▶', true, finishChicken); kGuide('완성 버튼을 눌러요!'); });
+    kGuide('소스를 고르거나, 그대로 후라이드로!');
+    kNext('후라이드로 완성 ▶', true, finishChicken);
+  }
+  function finishChicken() {
+    const c = cook, s = c.sauce, n = c.pieces.length;
+    const base = s ? s.dish : 'food_fried_chicken';
+    const name = (s ? s.label : '후라이드') + (c.topping ? ' 파닭' : ' 치킨');
+    showDone({
+      food: { id: 'chicken', name, emo: s && s.id === 'yangnyeom' ? 'yangnyeom' : 'fried_chicken', spicy: false },
+      img: `assets/${base}.png`,
+      stages: [`assets/${base}.png`, `assets/${base}_half.png`], empty: 'assets/empty_chickenbox.png',
+      w: Math.min(96, 62 + n * 2.9), size: n,
+      sub: `${n}조각 · ${c.grade === 'gold' ? '황금빛 바삭' : '살짝 탄 맛'}${c.topping ? ' · 파채 듬뿍' : ''}`,
+    });
+  }
+
+  // --- 완성 → 먹방 ---
+  function showDone(r) {
+    cook.result = r;
+    cookLoop++;
+    kNext(null); kGuide('');
+    $('kDoneImg').src = r.img;
+    $('kDoneImg').style.width = $('kDoneImg').style.height = Math.min(92, 56 + r.size * 3) + 'cqw';   // 많이 넣을수록 거대
+    $('kDoneTitle').textContent = `${r.food.name} 완성!`;
+    $('kDoneSub').textContent = r.sub;
+    $('kDone').hidden = false;
+    kCam('wow', '완성이다!!');
+    kChat(pick(['비주얼 미쳤다🤤', '솜이 요리 천재인가?', '빨리 먹방 보여 주세요!!']));
+  }
+  $('kEat').addEventListener('click', () => {
+    const r = cook.result;
+    // 크게 만들수록 먹방 터치 횟수도 늘어남
+    const T = Math.max(3, Math.min(9, 2 + Math.ceil(r.size / 2)));
+    const imgs = Array.from({ length: T }, (_, i) => r.stages[Math.min(r.stages.length - 1, Math.floor(i * r.stages.length / T))]);
+    mode = 'cook';
+    ordered = [{ food: r.food, qty: 1 }];
+    cookPlate = { food: r.food, qty: 1, unwrap: false, imgs, empty: r.empty, w: r.w };
+    $('kDone').hidden = true;
+    transition(startMukbang);
+  });
+  ['tool_pot', 'tool_board', 'tool_knife', 'tool_stove', 'tool_ladle', 'tool_fryer', 'tool_mixbowl', 'tool_flour', 'tool_chili', 'cook_lid', 'chk_raw', 'chk_fried', 'topping_green']
+    .forEach(n => { new Image().src = `assets/${n}.png`; });
 
   // ----- 시작 -----
   $('coinCount').textContent = fmt(coins);
