@@ -1,0 +1,7 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": null,
+  "installCommand": "",
+  "buildCommand": "echo static prototype",
+  "outputDirectory": "도전! 먹방 인형 유튜버/프로토타입/먹방선택"
+}
