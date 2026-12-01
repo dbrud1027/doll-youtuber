@@ -264,6 +264,31 @@
   .k-basket { position: absolute; z-index: 5; pointer-events: none; }
   .k-basket > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .k-bpcs { position: absolute; inset: 0; }
+  /* 치킨 토핑 */
+  .k-tops .k-drizzle { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 .3cqw .2cqw rgba(0,0,0,.2)); }
+  .k-dot { position: absolute; border-radius: 40%; transform: translate(-50%, -50%); box-shadow: 0 .2cqw .2cqw rgba(0,0,0,.15); animation: dotIn .35s ease-out both; }
+  @keyframes dotIn { from { opacity: 0; transform: translate(-50%, -260%); } }
+  .k-puff { position: absolute; z-index: 38; border-radius: 50%; pointer-events: none; background: radial-gradient(circle, #fff 0, #fff6e0 45%, rgba(255,240,210,0) 70%); }
+  .k-secret { position: absolute; left: 50%; top: 70%; z-index: 45; transform: translate(-50%, -50%); display: flex; flex-direction: column; align-items: center; white-space: nowrap; pointer-events: none;
+    background: #fff; border-radius: 6cqw; padding: 3cqw 7cqw; box-shadow: 0 1.4cqw 0 #ffb37a, 0 3cqw 6cqw rgba(0,0,0,.18); animation: secretIn .6s cubic-bezier(.2,1.6,.4,1); }
+  .k-secret small { font-size: 3.8cqw; color: #f0a400; }
+  .k-secret b { font-weight: normal; font-size: 8.5cqw; color: #ff5c86; line-height: 1.2; }
+  .k-secret span { font-size: 3.4cqw; color: #8a5a3a; }
+  @keyframes secretIn { from { transform: translate(-50%, -50%) scale(.2); opacity: 0; } }
+  .k-book { position: absolute; left: 3.5cqw; bottom: 5cqw; z-index: 13; font-family: inherit; font-size: 3.4cqw; color: #8a4a2a; background: #fff6e0; border: .6cqw solid #ffd27a; border-radius: 4cqw; padding: 1.6cqw 3cqw; box-shadow: 0 1cqw 0 #f0c060; cursor: pointer; }
+  .k-book b { font-weight: normal; color: #e0702a; }
+  .k-book[hidden], .k-bookpop[hidden] { display: none; }
+  .k-bookpop { position: absolute; inset: 0; z-index: 60; background: rgba(80,40,48,.45); display: flex; align-items: center; justify-content: center; }
+  .k-bookcard { width: 86cqw; max-height: 150cqw; overflow-y: auto; background: #fff8ef; border-radius: 6cqw; padding: 4cqw; text-align: center; box-shadow: 0 1.4cqw 0 #ffb37a; }
+  .k-bookcard h3 { margin: 0; font-weight: normal; font-size: 6cqw; color: #e0702a; }
+  .k-bookcard p { margin: 1cqw 0 3cqw; font-size: 3.2cqw; color: #a07a7f; }
+  .k-blist { display: grid; grid-template-columns: 1fr 1fr; gap: 2cqw; margin-bottom: 3cqw; text-align: left; }
+  .k-brow { display: flex; align-items: center; gap: 1.6cqw; background: #fff; border-radius: 3cqw; padding: 1.4cqw; box-shadow: inset 0 0 0 .4cqw #ffe0c4; }
+  .k-brow img { width: 13cqw; height: 13cqw; object-fit: contain; flex: none; }
+  .k-brow > span { width: 13cqw; height: 13cqw; flex: none; display: flex; align-items: center; justify-content: center; font-size: 7cqw; background: #f3ece6; border-radius: 3cqw; }
+  .k-brow b { display: block; font-weight: normal; font-size: 3.4cqw; color: var(--ink); }
+  .k-brow small { font-size: 2.6cqw; color: #a07a7f; }
+  .k-brow.locked b { color: #b8a8a0; }
   .k-steps span.on { background: #ff9a52; color: #fff; box-shadow: 0 .6cqw 0 #e0702a; }
   .k-steps span.done { background: #a8e6cf; color: #2f7a5f; }
   .k-chat { left: 3cqw; top: 21cqw; bottom: auto; width: 58cqw; height: 27cqw; z-index: 11; }
@@ -838,6 +863,15 @@
     <div class="k-stage" id="kStage"></div>
     <div class="k-guide" id="kGuide"></div>
     <button class="order-btn k-next" id="kNext" disabled>다음 ▶</button>
+    <button class="k-book" id="kBook" hidden>📖 시크릿 레시피 <b id="kBookN">0/9</b></button>
+    <div class="k-bookpop" id="kBookPop" hidden>
+      <div class="k-bookcard">
+        <h3>📖 시크릿 레시피북</h3>
+        <p>토핑 두 가지를 조합하면 유명 치킨으로 변신해요!</p>
+        <div class="k-blist" id="kBookList"></div>
+        <button class="order-btn" id="kBookClose">닫기</button>
+      </div>
+    </div>
     <!-- 완성 -->
     <div class="k-done" id="kDone" hidden>
       <div class="k-rays"></div>
@@ -2076,6 +2110,9 @@
     snack_chips: ['🥔', '✨', '🥔'], snack_shrimp: ['🦐', '✨', '🦐'], snack_choco: ['🍪', '🍫', '🍪'],
     jelly_bear: ['🧸', '🍬', '🌈'], jelly_worm: ['🪱', '🌈', '🍬'], jelly_peach: ['🍑', '✨', '🍑'],
     coffee_ice: ['☕', '🧊', '☕'],
+    // 시크릿 치킨
+    sp_ppuring: ['🧀', '🌿', '🍗'], sp_honeycombo: ['🍯', '🍗', '✨'], sp_matchoking: ['🌶️', '🍗', '🔥'], sp_gochu: ['🌶️', '🍗', '💚'],
+    sp_volcano: ['🌋', '🔥', '🧄'], sp_supreme: ['🧀', '🍗', '❤️'], sp_redcombo: ['🔥', '🍗', '✨'], sp_padak: ['🌿', '🍗', '💚'], sp_yetnal: ['🥜', '🍗', '❤️'],
   };
   // 매운 음식을 먹으면 솜이가 얼굴 빨개지며 불을 뿜음
   const SPICY = new Set(['malatang', 'tteokbokki', 'dakbal', 'jjamppong', 'ramen_spicy']);
@@ -2239,16 +2276,42 @@
     malatang: { base: 4, items: [
       { id: 'bokchoy', name: '청경채' }, { id: 'fishball', name: '피쉬볼' }, { id: 'noodle', name: '넓적당면' }, { id: 'beef', name: '소고기' },
       { id: 'lotus', name: '연근' }, { id: 'quail', name: '메추리알' }, { id: 'bunmoja', name: '분모자' }, { id: 'crab', name: '크래미' }] },
-    chicken: { base: 1, items: [
-      { id: 'yangnyeom', name: '양념 소스', img: 'assets/sauce_soy.png', filter: 'hue-rotate(-18deg) saturate(2.4) brightness(1.15)', tint: 'sepia(.35) saturate(2.2) hue-rotate(-25deg)', dish: 'food_yangnyeom', label: '양념', color: 'linear-gradient(#ff6a3d, #d9311e)', dots: ['#e8341c', '#ff6a3d'] },
-      { id: 'soy', name: '간장 소스', img: 'assets/sauce_soy.png', tint: 'brightness(.72) saturate(1.3)', dish: 'chk_soy', label: '간장', color: 'linear-gradient(#8a4a2a, #4a2414)', dots: ['#5a2f1c', '#8a4a2a'] },
-      { id: 'honey', name: '허니버터', img: 'assets/sauce_honey.png', tint: 'saturate(1.5) brightness(1.12)', dish: 'chk_honey', label: '허니버터', color: 'linear-gradient(#ffe08a, #f0a400)', dots: ['#ffc94a', '#ffe08a'] },
-      { id: 'cheese', name: '치즈 시즈닝', img: 'assets/sauce_cheese.png', tint: 'brightness(1.18) saturate(.85)', dish: 'chk_cheese', label: '치즈', seasoning: true, dots: ['#ffe27a', '#fff3b0'] },
-      { id: 'green', name: '파채', img: 'assets/topping_green.png', tint: 'saturate(1.1)', dish: 'food_fried_chicken', label: '파닭', seasoning: true, dots: ['#7cc96a', '#b8e68a', '#e8341c'] }] },
+    // 치킨 마지막 '토핑하기' 재료 16가지 (sauce = 줄줄 뿌리기, 나머지 = 솔솔 얹기) — 앞의 6개는 처음부터 열림
+    chicken: { base: 6, items: [
+      { id: 'yangnyeom', name: '양념 소스', img: 'assets/tp_yangnyeom.png', type: 'sauce', color: '#d9311e', dish: 'food_yangnyeom', label: '양념' },
+      { id: 'soy', name: '간장 소스', img: 'assets/sauce_soy.png', type: 'sauce', color: '#5a2f1c', dish: 'chk_soy', label: '간장' },
+      { id: 'honey', name: '꿀', img: 'assets/sauce_honey.png', type: 'sauce', color: '#f0a400', dish: 'chk_honey', label: '허니' },
+      { id: 'cheesepowder', name: '치즈 파우더', img: 'assets/sauce_cheese.png', dots: ['#ffe27a', '#fff3b0', '#ffd34d'], dish: 'chk_cheese', label: '치즈' },
+      { id: 'parsley', name: '파슬리', img: 'assets/tp_parsley.png', dots: ['#5aa83a', '#7cc96a', '#3f8a2a'] },
+      { id: 'mayo', name: '마요네즈', img: 'assets/tp_mayo.png', type: 'sauce', color: '#fffbe8' },
+      { id: 'chili', name: '청양고추', img: 'assets/tp_chili.png', dots: ['#3fa83a', '#e8341c', '#7cc96a'] },
+      { id: 'green', name: '파채', img: 'assets/topping_green.png', dots: ['#7cc96a', '#b8e68a', '#e8f5d0'] },
+      { id: 'mustard', name: '머스타드', img: 'assets/tp_mustard.png', type: 'sauce', color: '#f2c200' },
+      { id: 'hot', name: '불닭 소스', img: 'assets/tp_hot.png', type: 'sauce', color: '#a8150a' },
+      { id: 'garlicflake', name: '마늘 후레이크', img: 'assets/tp_garlicflake.png', dots: ['#e8c27a', '#f6dca0', '#c99a4a'] },
+      { id: 'sesame', name: '참깨', img: 'assets/tp_sesame.png', dots: ['#fff6dc', '#f0e0b0', '#ffffff'] },
+      { id: 'cheesesauce', name: '치즈 소스', img: 'assets/tp_cheesesauce.png', type: 'sauce', color: '#ffd34d' },
+      { id: 'peanut', name: '땅콩 가루', img: 'assets/tp_peanut.png', dots: ['#d9a45a', '#f0c88a', '#b8823a'] },
+      { id: 'garlic', name: '갈릭 소스', img: 'assets/tp_garlic.png', type: 'sauce', color: '#f6eed0' },
+      { id: 'onion', name: '양파 후레이크', img: 'assets/tp_onion.png', dots: ['#d99a3a', '#f0b860', '#b8782a'] }] },
   };
+  // 시크릿 레시피: 두 재료가 모두 올라가면 "펑!" 하고 유명 치킨으로 변신
+  const SECRETS = [
+    { ids: ['cheesepowder', 'parsley'], id: 'sp_ppuring',    name: '뿌링클' },
+    { ids: ['honey', 'soy'],            id: 'sp_honeycombo', name: '허니콤보' },
+    { ids: ['soy', 'chili'],            id: 'sp_matchoking', name: '맛초킹', spicy: true },
+    { ids: ['chili', 'mayo'],           id: 'sp_gochu',      name: '고추바사삭', spicy: true },
+    { ids: ['hot', 'garlicflake'],      id: 'sp_volcano',    name: '볼케이노', spicy: true },
+    { ids: ['yangnyeom', 'cheesesauce'], id: 'sp_supreme',   name: '슈프림 양념치킨' },
+    { ids: ['hot', 'sesame'],           id: 'sp_redcombo',   name: '레드콤보', spicy: true },
+    { ids: ['green', 'mustard'],        id: 'sp_padak',      name: '파닭' },
+    { ids: ['yangnyeom', 'peanut'],     id: 'sp_yetnal',     name: '옛날 양념치킨' },
+  ];
+  const secretsFound = new Set();
+  const topById = id => COOK_ITEMS.chicken.items.find(t => t.id === id);
   const cookUnlocked = { malatang: COOK_ITEMS.malatang.base, chicken: COOK_ITEMS.chicken.base };
   const itemImg = it => it.img || `assets/mala_${it.id}.png`;
-  const STEP_NAMES = { malatang: ['재료 담기', '육수 붓기', '마라 넣기', '재료 넣기', '불 켜기', '끓이기'], chicken: ['튀김가루', '문지르기', '기름 붓기', '튀기기', '소스 붓기'] };
+  const STEP_NAMES = { malatang: ['재료 담기', '육수 붓기', '마라 넣기', '재료 넣기', '불 켜기', '끓이기'], chicken: ['튀김가루', '문지르기', '기름 붓기', '튀기기', '토핑하기'] };
   const RAW_F = 'saturate(.35) sepia(.4) hue-rotate(-35deg) brightness(1.22)';   // 튀기기 전 생닭 색
   const BATTER_F = 'grayscale(1) brightness(2.1) contrast(.55)';                // 튀김옷 입힌 색 (하얗게)
   const MAX_PORTION = 12;
@@ -2379,6 +2442,7 @@
     show('cook');
     kChat(justAte ? `${name} 또 만들어 주세요!!` : `오늘은 ${name} 만들기!`);
     startFaceCamIdle($('kCam'), 'cook');
+    $('kBook').hidden = dish !== 'chicken'; $('kBookPop').hidden = true; updateBook();
     (dish === 'malatang' ? malaPick : chkFlour)();
     if (justAte && cookUnlocked[dish] < COOK_ITEMS[dish].items.length) setTimeout(() => revealUnlock(dish), 450);
   }
@@ -2868,40 +2932,126 @@
       }
     });
   }
-  // 튀긴 치킨을 가운데 볼에 담고, 좌우 스크롤 테이블에서 소스·시즈닝을 골라 끌어다 부음 (고르기 = 붓기)
+  // ===== 치킨 ⑤ 토핑하기: 후라이드 위에 재료를 여러 개 올림, 시크릿 조합이면 "펑!" 유명 치킨으로 변신 =====
+  const MAX_TOPS = 5;
   function chkSauce() {
     const c = cook;
     resetStage(4);
     chickenBowl(25, 52, 50);
+    c.tops = []; c.secret = null;
+    c.topLayer = kAdd('', { left: '25cqw', top: '52cqw', width: '50cqw', height: '50cqw' }, 'k-in k-tops');
     c.dropTarget = c.bowl;
-    c.onDropItem = f => {
-      if (c.flavor) return;                       // 한 번만
-      c.flavor = f;
-      $('kTable').style.pointerEvents = 'none';
-      kPour(itemImg(f), c.bowl, { sprinkle: !!f.seasoning, color: f.color, dots: f.dots, w: 22, ms: 1400, filter: f.filter });
-      setTimeout(() => {
-        c.bowlIn.style.transition = 'filter .8s';
-        c.bowlIn.style.filter = f.tint || '';
-        if (f.id === 'green') kObj('assets/topping_green.png', 35, 58, 30);
-      }, 400);
-      kPop(f.seasoning ? '솔솔솔~' : '주르륵~', 50, 56, '#ff5c86'); kCam('wow', `${f.label}!`);
-      if (Math.random() < .7) kChat(pick([`${f.label} 국룰이지`, `오 ${f.label}!`, '소스 비주얼 미쳤다🤤']));
-      kGuide('');
-      setTimeout(finishChicken, 1800);
-    };
+    c.onDropItem = addTopping;
     renderTable(); tableHint();
-    kGuide('소스나 시즈닝을 골라 치킨에 끌어다 부어요!');
+    c.topBadge = kAdd(`토핑 0/${MAX_TOPS}`, { left: '50cqw', top: '98cqw' }, 'k-badge');
+    kGuide('재료를 끌어다 치킨에 토핑해요! 조합하면 비밀이…?');
+    kNext('완성 ▶', false, finishChicken);
+  }
+  function addTopping(t) {
+    const c = cook;
+    if (c.secret) { kToast('시크릿 치킨 완성! 완성 버튼을 눌러요'); return; }
+    if (c.tops.includes(t.id)) { kToast(`${t.name}은(는) 이미 올렸어요!`); return; }
+    if (c.tops.length >= MAX_TOPS) { kToast(`토핑은 ${MAX_TOPS}개까지!`); return; }
+    c.tops.push(t.id);
+    c.topBadge.textContent = `토핑 ${c.tops.length}/${MAX_TOPS}`;
+    const sauce = t.type === 'sauce';
+    kPour(itemImg(t), c.bowl, { sprinkle: !sauce, color: t.color, dots: t.dots || [t.color], w: 20, ms: 1100 });
+    setTimeout(() => drawTopping(t), 380);
+    kPop(sauce ? '주르륵~' : '솔솔~', 50, 54, '#ff5c86');
+    kCam('excited', `${t.name}!`);
+    if (Math.random() < .5) kChat(pick([`${t.name} 추가요~`, `오 ${t.name}!`, '토핑 조합 궁금하다', '뭐가 나올까ㄷㄷ']));
+    kNext('완성 ▶', true, finishChicken);
+    const sec = SECRETS.find(s => s.ids.includes(t.id) && s.ids.every(id => c.tops.includes(id)));
+    if (sec) { c.secret = sec; setTimeout(() => secretPop(sec), 1150); }
+  }
+  // 토핑 모양: 소스는 지그재그로 뿌린 줄, 가루·채소는 작은 점들
+  function drawTopping(t) {
+    const L = cook.topLayer;
+    if (t.type === 'sauce') {
+      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+      svg.setAttribute('viewBox', '0 0 100 100'); svg.classList.add('k-drizzle');
+      for (let k = 0; k < 2; k++) {
+        const pts = []; const y0 = 36 + k * 10 + Math.random() * 4;
+        for (let x = 30; x <= 70; x += 5) pts.push(`${x},${y0 + (x / 5 % 2 ? 7 : -2) + Math.random() * 3}`);
+        const pl = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
+        pl.setAttribute('points', pts.join(' '));
+        Object.entries({ fill: 'none', stroke: t.color, 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }).forEach(([k2, v]) => pl.setAttribute(k2, v));
+        svg.appendChild(pl);
+      }
+      L.appendChild(svg);
+      svg.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 500, easing: 'ease-out' });
+    } else {
+      for (let k = 0; k < 26; k++) {
+        const d = document.createElement('span');
+        d.className = 'k-dot';
+        const ang = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random());
+        const s = .8 + Math.random() * 1.1;
+        Object.assign(d.style, { left: (50 + Math.cos(ang) * r * 23) + '%', top: (48 + Math.sin(ang) * r * 13) + '%', width: s + 'cqw', height: (s * (t.id === 'green' || t.id === 'chili' ? .5 : 1)) + 'cqw',
+          background: pick(t.dots), rotate: (Math.random() * 180) + 'deg', animationDelay: (k * 12) + 'ms' });
+        L.appendChild(d);
+      }
+    }
+  }
+  // 시크릿 레시피 발동: 먼지가 팡 터지고 유명 치킨으로 변신
+  function secretPop(sec) {
+    const c = cook;
+    for (let i = 0; i < 18; i++) {
+      const p = document.createElement('span');
+      p.className = 'k-puff';
+      const s = 8 + Math.random() * 10;
+      Object.assign(p.style, { left: '50cqw', top: '76cqw', width: s + 'cqw', height: s + 'cqw' });
+      $('cook').appendChild(p);
+      const ang = Math.random() * Math.PI * 2, dist = 12 + Math.random() * 22;
+      p.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 },
+                 { transform: `translate(calc(-50% + ${Math.cos(ang) * dist}cqw), calc(-50% + ${Math.sin(ang) * dist * .8}cqw)) scale(1.6)`, opacity: 0 }],
+        { duration: 900 + Math.random() * 400, easing: 'ease-out' }).onfinish = () => p.remove();
+    }
+    kPop('펑!!', 50, 66, '#ff5c86');
+    c.bowl.classList.remove('k-shake'); void c.bowl.offsetWidth; c.bowl.classList.add('k-shake');
+    setTimeout(() => {
+      c.bowlIn.style.visibility = 'hidden'; c.topLayer.style.visibility = 'hidden';
+      const img = kObj(`assets/${sec.id}.png`, 20, 46, 60);
+      img.animate([{ transform: 'scale(.3) rotate(-12deg)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: .7 }, { transform: 'scale(1)' }], { duration: 600, easing: 'ease-out' });
+      const isNew = !secretsFound.has(sec.id);
+      secretsFound.add(sec.id); updateBook();
+      const ban = document.createElement('div');
+      ban.className = 'k-secret';
+      ban.innerHTML = `<small>✨ 시크릿 레시피 ${isNew ? '발견!' : ''} ✨</small><b>${sec.name}</b><span>${sec.ids.map(id => topById(id).name).join(' + ')}</span>`;
+      $('cook').appendChild(ban);
+      setTimeout(() => ban.remove(), 2600);
+      kCam('wow', `${sec.name}다!!`);
+      kChat(pick([`헐 ${sec.name} 됐다ㄷㄷ`, '레시피 공유해 주세요!!', '시크릿 레시피 미쳤다🔥', `${sec.name} 나도 먹고 싶다`]));
+      kGuide('시크릿 치킨 완성! 완성을 눌러요');
+    }, 380);
   }
   function finishChicken() {
-    const c = cook, f = c.flavor;
+    const c = cook, s = c.secret;
+    if (s) {
+      showDone({
+        food: { id: 'chicken', name: s.name, emo: s.id, spicy: !!s.spicy },
+        img: `assets/${s.id}.png`, stages: [`assets/${s.id}.png`, `assets/${s.id}_half.png`], empty: 'assets/empty_chickenbox.png',
+        w: 88, size: CHK_N, sub: `✨ 시크릿 레시피 · ${s.ids.map(id => topById(id).name).join(' + ')}`,
+      });
+      return;
+    }
+    // 시크릿이 아니면: 처음 올린 대표 소스로 모양을 정함 (없으면 후라이드)
+    const base = c.tops.map(topById).find(t => t.dish);
+    const dish = base ? base.dish : 'food_fried_chicken';
     showDone({
-      food: { id: 'chicken', name: f.id === 'green' ? '파닭' : `${f.label} 치킨`, emo: f.id === 'yangnyeom' ? 'yangnyeom' : 'fried_chicken', spicy: false },
-      img: `assets/${f.dish}.png`,
-      stages: [`assets/${f.dish}.png`, `assets/${f.dish}_half.png`], empty: 'assets/empty_chickenbox.png',
-      w: 86, size: CHK_N,
-      sub: `${CHK_N}조각 · ${f.name} · 황금빛 바삭`,
+      food: { id: 'chicken', name: c.tops.length >= 3 ? '토핑 듬뿍 치킨' : base ? `${base.label} 치킨` : '토핑 후라이드', emo: dish === 'food_yangnyeom' ? 'yangnyeom' : 'fried_chicken', spicy: c.tops.includes('hot') || c.tops.includes('chili') },
+      img: `assets/${dish}.png`, stages: [`assets/${dish}.png`, `assets/${dish}_half.png`], empty: 'assets/empty_chickenbox.png',
+      w: 86, size: CHK_N, sub: `토핑: ${c.tops.map(id => topById(id).name).join(', ')}`,
     });
   }
+  // 시크릿 레시피북: 찾은 조합만 보여 줌
+  function updateBook() { $('kBookN').textContent = `${secretsFound.size}/${SECRETS.length}`; }
+  $('kBook').addEventListener('click', () => {
+    $('kBookList').innerHTML = SECRETS.map(s => secretsFound.has(s.id)
+      ? `<div class="k-brow"><img src="assets/${s.id}.png" alt=""><div><b>${s.name}</b><small>${s.ids.map(id => topById(id).name).join(' + ')}</small></div></div>`
+      : '<div class="k-brow locked"><span>❓</span><div><b>???</b><small>??? + ???</small></div></div>').join('');
+    $('kBookPop').hidden = false;
+  });
+  $('kBookClose').addEventListener('click', () => { $('kBookPop').hidden = true; });
 
   // --- 완성 → 먹방 ---
   function showDone(r) {
