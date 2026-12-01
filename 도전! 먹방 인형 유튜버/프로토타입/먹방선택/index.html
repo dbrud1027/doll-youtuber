@@ -2248,7 +2248,7 @@
   };
   const cookUnlocked = { malatang: COOK_ITEMS.malatang.base, chicken: COOK_ITEMS.chicken.base };
   const itemImg = it => it.img || `assets/mala_${it.id}.png`;
-  const STEP_NAMES = { malatang: ['재료 담기', '육수 붓기', '마라 넣기', '재료 넣기', '불 켜기', '끓이기'], chicken: ['소스 고르기', '튀김가루', '문지르기', '기름 붓기', '튀기기', '소스 붓기'] };
+  const STEP_NAMES = { malatang: ['재료 담기', '육수 붓기', '마라 넣기', '재료 넣기', '불 켜기', '끓이기'], chicken: ['튀김가루', '문지르기', '기름 붓기', '튀기기', '소스 붓기'] };
   const RAW_F = 'saturate(.35) sepia(.4) hue-rotate(-35deg) brightness(1.22)';   // 튀기기 전 생닭 색
   const BATTER_F = 'grayscale(1) brightness(2.1) contrast(.55)';                // 튀김옷 입힌 색 (하얗게)
   const MAX_PORTION = 12;
@@ -2379,7 +2379,7 @@
     show('cook');
     kChat(justAte ? `${name} 또 만들어 주세요!!` : `오늘은 ${name} 만들기!`);
     startFaceCamIdle($('kCam'), 'cook');
-    (dish === 'malatang' ? malaPick : chkPick)();
+    (dish === 'malatang' ? malaPick : chkFlour)();
     if (justAte && cookUnlocked[dish] < COOK_ITEMS[dish].items.length) setTimeout(() => revealUnlock(dish), 450);
   }
   const K_CHATS = { malatang: ['마라탕 재료 많이 넣어요!', '분모자 넣어 주세요ㅠㅠ', '맵기 3단계 가즈아🔥', '냄비 넘치겠다ㅋㅋ', '칼질 소리 ASMR🎧'],
@@ -2401,7 +2401,7 @@
       u.hidden = true; u.onclick = null;
       cookUnlocked[dish]++;
       kChat(`${it.name} 해금 축하해요🎉`);
-      if (cook.step === 0) renderTable(it.id);
+      if ($('kTable')) renderTable(it.id);       // 재료 테이블이 떠 있는 단계면 바로 반영
     };
     setTimeout(() => { u.onclick = close; }, 1300);
     setTimeout(close, 3300);
@@ -2707,38 +2707,11 @@
       return el;
     });
   }
-  function flavorChip() {
-    const f = cook.flavor;
-    if (!f) return;
-    kObj(itemImg(f), 80, 50, 16).querySelector('img').style.filter = f.filter || '';
-    kAdd(f.name, { left: '88cqw', top: '66cqw' }, 'k-badge');
-  }
-  function chkPick() {
+  function chkFlour() {
     const c = cook;
     resetStage(0);
     Object.assign(c, { flavor: null, coat: 0, fried: false });
-    chickenBowl(25, 52, 50);
-    c.dropTarget = c.bowl;
-    c.onDropItem = it => {
-      c.flavor = it;
-      kStage.querySelectorAll('.k-chosen').forEach(x => x.remove());
-      const chip = kObj(itemImg(it), 72, 54, 18); chip.classList.add('k-chosen');
-      chip.querySelector('img').style.filter = it.filter || '';
-      chip.animate([{ transform: 'scale(.3)', opacity: 0 }, { transform: 'scale(1)', opacity: 1 }], { duration: 300, easing: 'cubic-bezier(.3,1.5,.5,1)' });
-      const lab = kAdd(`${it.name} 선택!`, { left: '81cqw', top: '73cqw' }, 'k-badge'); lab.classList.add('k-chosen');
-      kCam('excited', `${it.label}!`);
-      if (Math.random() < .6) kChat(pick([`${it.label} 국룰이지`, `오 ${it.label}!`, '그걸로 가자~']));
-      kNext('이걸로! ▶', true, chkFlour);
-      kGuide('다른 걸 끌어다 놓으면 바꿀 수 있어요');
-    };
-    renderTable(); tableHint();
-    kGuide('소스나 시즈닝을 하나 골라 볼에 끌어다 놓아요!');
-    kNext('이걸로! ▶', false, chkFlour);
-  }
-  function chkFlour() {
-    const c = cook;
-    resetStage(1);
-    chickenBowl(14, 56, 72); flavorChip();
+    chickenBowl(14, 56, 72);
     const flour = kObj('assets/tool_flour.png', 70, 42, 26); flour.classList.add('hit');
     kDrag(flour, 'assets/tool_flour.png', c.bowl, () => {
       flour.remove();
@@ -2753,8 +2726,8 @@
   }
   function chkRub() {
     const c = cook;
-    resetStage(2);
-    chickenBowl(14, 56, 72); flavorChip();
+    resetStage(1);
+    chickenBowl(14, 56, 72);
     const rub = kAdd('', { left: '14cqw', top: '56cqw', width: '72cqw', height: '60cqw' }, 'obj hit');
     kAdd('튀김옷', { left: '50cqw', top: '134cqw' }, 'k-glabel');
     const fill = kGauge(15, 139, 70, []).querySelector('.fill');
@@ -2791,7 +2764,7 @@
   }
   function chkOil() {
     const c = cook;
-    fryerScene(3, false);
+    fryerScene(2, false);
     const bottle = kObj('assets/tool_oil.png', 74, 36, 22); bottle.classList.add('hit');
     kDrag(bottle, 'assets/tool_oil.png', c.fryer, () => {
       bottle.remove();
@@ -2806,7 +2779,7 @@
   // 튀기기: 채반이 기름 속으로 내려가고, 채반을 흔드는 동안 치킨이 굴러다니며(물리) 튀겨짐
   function chkFry() {
     const c = cook;
-    fryerScene(4, true);
+    fryerScene(3, true);
     const cq = $('stage').getBoundingClientRect().width / 100;
     const B = 54;                                   // 채반 크기(cqw)
     const basket = kAdd('<img src="assets/tool_basket.png" alt=""><div class="k-bpcs"></div>', { left: '28cqw', top: '33cqw', width: B + 'cqw', height: B + 'cqw' }, 'k-basket');
@@ -2895,26 +2868,29 @@
       }
     });
   }
+  // 튀긴 치킨을 가운데 볼에 담고, 좌우 스크롤 테이블에서 소스·시즈닝을 골라 끌어다 부음 (고르기 = 붓기)
   function chkSauce() {
     const c = cook;
-    resetStage(5);
-    chickenBowl(14, 56, 72);
-    const f = c.flavor;
-    const item = kObj(itemImg(f), 72, 40, 24); item.classList.add('hit');
-    item.querySelector('img').style.filter = f.filter || '';
-    kDrag(item, itemImg(f), c.bowl, () => {
-      item.remove();
-      kPour(itemImg(f), c.bowl, { sprinkle: !!f.seasoning, color: f.color, dots: f.dots, w: 24, ms: 1400, filter: f.filter });
+    resetStage(4);
+    chickenBowl(25, 52, 50);
+    c.dropTarget = c.bowl;
+    c.onDropItem = f => {
+      if (c.flavor) return;                       // 한 번만
+      c.flavor = f;
+      $('kTable').style.pointerEvents = 'none';
+      kPour(itemImg(f), c.bowl, { sprinkle: !!f.seasoning, color: f.color, dots: f.dots, w: 22, ms: 1400, filter: f.filter });
       setTimeout(() => {
         c.bowlIn.style.transition = 'filter .8s';
         c.bowlIn.style.filter = f.tint || '';
-        if (f.id === 'green') kObj('assets/topping_green.png', 34, 62, 32);
+        if (f.id === 'green') kObj('assets/topping_green.png', 35, 58, 30);
       }, 400);
-      kPop(f.seasoning ? '솔솔솔~' : '주르륵~', 50, 58, '#ff5c86'); kCam('wow', `${f.label} 완성!`);
+      kPop(f.seasoning ? '솔솔솔~' : '주르륵~', 50, 56, '#ff5c86'); kCam('wow', `${f.label}!`);
+      if (Math.random() < .7) kChat(pick([`${f.label} 국룰이지`, `오 ${f.label}!`, '소스 비주얼 미쳤다🤤']));
       kGuide('');
       setTimeout(finishChicken, 1800);
-    }, { size: 24, hide: true, filter: f.filter });
-    kGuide(f.seasoning ? `${f.name}을(를) 끌어다 뿌려요!` : `${f.name}를 끌어다 부어요!`);
+    };
+    renderTable(); tableHint();
+    kGuide('소스나 시즈닝을 골라 치킨에 끌어다 부어요!');
   }
   function finishChicken() {
     const c = cook, f = c.flavor;
