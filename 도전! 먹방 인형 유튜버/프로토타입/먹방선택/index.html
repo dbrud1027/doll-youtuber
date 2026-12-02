@@ -264,7 +264,8 @@
   @keyframes fingerTap { 0%, 100% { transform: translate(1.5cqw, 3cqw) rotate(-12deg); } 45% { transform: translate(0, 0) rotate(-12deg) scale(.92); } 55% { transform: translate(0, 0) rotate(-12deg) scale(.92); } }
   @keyframes knobPulse { 0%, 100% { box-shadow: 0 0 0 .6cqw rgba(255,154,82,.7); } 50% { box-shadow: 0 0 0 2.4cqw rgba(255,154,82,0); } }
   .k-basket { position: absolute; pointer-events: none; }
-  #cook.rangebg { background-image: url('assets/cook_bg_range.jpg'); }
+  /* 가스레인지 배경은 크게 키워 화구를 아래(116cqw)로 내림 → 위쪽 라이브 화면과 냄비가 안 겹침 */
+  #cook.rangebg { background-image: url('assets/cook_bg_range.jpg'); background-size: auto 205cqw; background-position: center top; }
   .k-gas { border-radius: 50%; background: radial-gradient(ellipse, rgba(120,180,255,.95) 0, rgba(80,140,255,.5) 45%, rgba(80,140,255,0) 70%); }
   .k-gasfire { position: absolute; top: -3cqw; font-size: 8cqw; animation: gasFlick .25s ease-in-out infinite alternate; }
   .k-gasfire.l { left: 0; } .k-gasfire.r { right: 0; }
@@ -2610,9 +2611,9 @@
     const c = cook;
     resetStage(0);
     Object.assign(c, { portions: 0, items: [], chili: 0, broth: false, added: false, fire: false });
-    c.bowl = kObj('assets/tool_mixbowl.png', 25, 52, 50);
-    c.bowlIn = kAdd('', { left: '25cqw', top: '52cqw', width: '50cqw', height: '50cqw' }, 'k-in');
-    c.badge = kAdd('0인분', { left: '50cqw', top: '98cqw' }, 'k-badge');
+    c.bowl = kObj('assets/tool_mixbowl.png', 25, 58, 50);
+    c.bowlIn = kAdd('', { left: '25cqw', top: '58cqw', width: '50cqw', height: '50cqw' }, 'k-in');
+    c.badge = kAdd('0인분', { left: '50cqw', top: '104cqw' }, 'k-badge');
     c.dropTarget = c.bowl;
     c.onDropItem = addToBowl;
     renderTable(); tableHint();
@@ -2640,15 +2641,15 @@
   function malaScene(step) {
     const c = cook;
     resetStage(step);
-    c.stoveImg = kObj(c.fire ? 'assets/tool_stove.png' : 'assets/tool_stove_off.png', 24, 90, 52);
-    c.pot = kObj('assets/tool_pot.png', 16, 50, 68);
-    const box = { left: '26cqw', top: '67cqw', width: '48cqw', height: '20cqw' };
+    c.stoveImg = kObj(c.fire ? 'assets/tool_stove.png' : 'assets/tool_stove_off.png', 24, 100, 52);
+    c.pot = kObj('assets/tool_pot.png', 16, 60, 68);
+    const box = { left: '26cqw', top: '77cqw', width: '48cqw', height: '20cqw' };
     c.soup = kAdd('', { ...box, background: SOUP[c.chili], opacity: c.broth ? .9 : 0 }, 'k-soup');
     c.potIn = kAdd('', box, 'k-in');
     c.floaters = [];
     if (c.added) c.items.forEach(id => addFloater(id));
     placeFloaters(0);
-    c.flame = kAdd('🔥', { left: '50cqw', top: '109cqw', opacity: c.fire ? 1 : 0 }, 'k-flame');
+    c.flame = kAdd('🔥', { left: '50cqw', top: '119cqw', opacity: c.fire ? 1 : 0 }, 'k-flame');
   }
   function addFloater(id) {
     const p = document.createElement('img');
@@ -2664,7 +2665,7 @@
   function malaBroth() {
     const c = cook;
     malaScene(1);
-    const kettle = kObj('assets/tool_broth.png', 72, 46, 27); kettle.classList.add('hit');
+    const kettle = kObj('assets/tool_broth.png', 72, 52, 27); kettle.classList.add('hit');
     kDrag(kettle, 'assets/tool_broth.png', c.pot, () => {
       kettle.remove();
       kPour('assets/tool_broth.png', c.pot, { color: 'linear-gradient(#f8dc93, #f2c66a)', dots: ['#f6d58f', '#fff3c4'], w: 27, ms: 1500, surface: c.soup });
@@ -2680,8 +2681,8 @@
   function malaSpice() {
     const c = cook;
     malaScene(2);
-    const jar = kObj('assets/tool_chili.png', 75, 48, 22); jar.classList.add('hit');
-    const label = kAdd('마라 소스', { left: '86cqw', top: '70cqw' }, 'k-badge');
+    const jar = kObj('assets/tool_chili.png', 76, 52, 21); jar.classList.add('hit');
+    const label = kAdd('마라 소스', { left: '86cqw', top: '74cqw' }, 'k-badge');
     jar.addEventListener('click', () => {
       if (c.chili >= 3) { kToast('마라는 3단계까지!'); return; }
       c.chili++;
@@ -2700,8 +2701,8 @@
   function malaAddIn() {
     const c = cook;
     malaScene(3);
-    const bowl = kObj('assets/tool_mixbowl.png', 66, 44, 32); bowl.classList.add('hit');
-    const bin = kAdd('', { left: '66cqw', top: '44cqw', width: '32cqw', height: '32cqw' }, 'k-in');
+    const bowl = kObj('assets/tool_mixbowl.png', 67, 52, 30); bowl.classList.add('hit');
+    const bin = kAdd('', { left: '67cqw', top: '52cqw', width: '30cqw', height: '30cqw' }, 'k-in');
     c.items.slice(0, 7).forEach((id, i) => {
       const p = document.createElement('img');
       p.src = `assets/mala_${id}_cut.png`;
@@ -2725,7 +2726,7 @@
   function malaFire() {
     const c = cook;
     malaScene(4);
-    const knob = kAdd('', { left: '42cqw', top: '122cqw', width: '16cqw', height: '16cqw' }, 'obj hit k-knob');
+    const knob = kAdd('', { left: '42cqw', top: '132cqw', width: '16cqw', height: '16cqw' }, 'obj hit k-knob');
     knob.addEventListener('click', () => {
       if (c.fire) return;
       c.fire = true; knob.remove();
@@ -2742,15 +2743,15 @@
     const c = cook;
     malaScene(5);
     const flame = c.flame;
-    kAdd('불 세기', { left: '37cqw', top: '142cqw' }, 'k-glabel');
-    const heatG = kGauge(5, 147, 64, [[55, 80, '#bff0d8'], [88, 100, '#ffd0d0']]);
+    kAdd('불 세기', { left: '37cqw', top: '154cqw' }, 'k-glabel');
+    const heatG = kGauge(5, 158, 64, [[55, 80, '#bff0d8'], [88, 100, '#ffd0d0']]);
     heatG.querySelector('.fill').style.display = 'none';
     const mark = heatG.querySelector('.mark'); mark.hidden = false;
-    const progLabel = kAdd('보글보글 0%', { left: '37cqw', top: '156cqw' }, 'k-glabel');
-    const fill = kGauge(5, 161, 64, []).querySelector('.fill');
+    const progLabel = kAdd('보글보글 0%', { left: '37cqw', top: '166cqw' }, 'k-glabel');
+    const fill = kGauge(5, 170, 64, []).querySelector('.fill');
     const hold = document.createElement('button');
     hold.className = 'k-hold'; hold.innerHTML = '🔥<br>꾹!';
-    Object.assign(hold.style, { left: '74cqw', top: '145cqw', width: '22cqw', height: '22cqw' });
+    Object.assign(hold.style, { left: '74cqw', top: '152cqw', width: '22cqw', height: '22cqw' });
     kStage.appendChild(hold);
     let heat = 30, prog = 0, holding = false, bubT = 0, warnT = 0, rot = 0;
     hold.addEventListener('pointerdown', e => { e.preventDefault(); capPtr(hold, e); holding = true; hold.classList.add('on'); });
@@ -2812,9 +2813,12 @@
     c.flourBed = kAdd('', { left: (left + size * .2) + 'cqw', top: (top + size * .44) + 'cqw', width: (size * .6) + 'cqw', height: (size * .2) + 'cqw', opacity: c.coat && !c.fried ? 1 : 0,
       background: 'radial-gradient(ellipse, #ffffff 0, #fff6e6 55%, rgba(255,246,230,0) 75%)' }, 'k-soup');
     c.bowlIn = kAdd('', { left: left + 'cqw', top: top + 'cqw', width: size + 'cqw', height: size + 'cqw' }, 'k-in');
-    c.pcs = Array.from({ length: CHK_N }, (_, i) => {
-      const el = makePiece(c.bowlIn, 29 + (i % 4) * 14 + Math.random() * 3, 45 + Math.floor(i / 4) * 9 + Math.random() * 3);
-      el.style.width = el.style.height = (size * .3) + 'cqw';
+    // 튀긴 뒤(토핑 단계)에는 볼 가득 수북한 치킨 더미: 큰 조각 13개를 뒤→앞, 아래→위로 쌓음
+    const HEAP = [[30, 46], [43, 44], [57, 44], [70, 46], [34, 54], [50, 53], [66, 54], [39, 36], [61, 35], [29, 39], [71, 39], [50, 28], [50, 44]];
+    const spots = c.fried ? HEAP : Array.from({ length: CHK_N }, (_, i) => [29 + (i % 4) * 14 + Math.random() * 3, 45 + Math.floor(i / 4) * 9 + Math.random() * 3]);
+    c.pcs = spots.map(([x, y]) => {
+      const el = makePiece(c.bowlIn, x + (c.fried ? Math.random() * 3 - 1.5 : 0), y);
+      el.style.width = el.style.height = (size * (c.fried ? .4 : .3)) + 'cqw';
       el.children[1].style.opacity = c.coat || 0;
       if (c.fried) { el.children[0].style.opacity = 0; el.children[2].style.opacity = 1; }
       return el;
@@ -2825,8 +2829,8 @@
     const c = cook;
     resetStage(0);
     Object.assign(c, { flavor: null, coat: 0, fried: false });
-    chickenBowl(14, 56, 72);
-    const flour = kObj('assets/tool_flour.png', 70, 42, 26); flour.classList.add('hit');
+    chickenBowl(14, 64, 72);
+    const flour = kObj('assets/tool_flour.png', 73, 50, 24); flour.classList.add('hit');
     kDrag(flour, 'assets/tool_flour.png', c.bowl, () => {
       flour.remove();
       kPour('assets/tool_flour.png', c.bowl, { sprinkle: true, dots: ['#ffffff', '#fff3d6', '#f3e6c8'], w: 26, ms: 1400, surface: c.flourBed });
@@ -2842,10 +2846,10 @@
   function chkRub() {
     const c = cook;
     resetStage(1);
-    chickenBowl(14, 56, 72);
-    const rub = kAdd('', { left: '14cqw', top: '56cqw', width: '72cqw', height: '60cqw' }, 'obj hit');
-    kAdd('튀김옷', { left: '50cqw', top: '134cqw' }, 'k-glabel');
-    const fill = kGauge(15, 139, 70, []).querySelector('.fill');
+    chickenBowl(14, 64, 72);
+    const rub = kAdd('', { left: '14cqw', top: '64cqw', width: '72cqw', height: '60cqw' }, 'obj hit');
+    kAdd('튀김옷', { left: '50cqw', top: '146cqw' }, 'k-glabel');
+    const fill = kGauge(15, 151, 70, []).querySelector('.fill');
     // 문지르는(움직이는) 시간이 합쳐서 RUB_SEC초가 되면 완성
     const RUB_SEC = 4, startCoat = c.coat;
     let lastP = null, done = false, rubT = 0;
@@ -2877,14 +2881,14 @@
     kGuide('볼을 문질러 튀김옷을 골고루 입혀요!');
   }
   // 가스레인지 조리대 배경 + 튀김 냄비 (겹치는 순서: 불꽃 → 냄비 → 기름 → 채반 → 기름 앞쪽 → 냄비 앞 테두리)
-  const POT = { left: 11, top: 36, size: 78 };
+  const POT = { left: 11, top: 52, size: 78 };
   function fryerScene(step, oiled) {
     const c = cook;
     resetStage(step);
     $('cook').classList.add('rangebg');
-    c.gas = kAdd('<span class="k-gasfire l">🔥</span><span class="k-gasfire r">🔥</span>', { left: '20cqw', top: '97cqw', width: '60cqw', height: '11cqw', opacity: c.fire ? 1 : 0, zIndex: 1 }, 'k-soup k-gas');
+    c.gas = kAdd('<span class="k-gasfire l">🔥</span><span class="k-gasfire r">🔥</span>', { left: '20cqw', top: '113cqw', width: '60cqw', height: '11cqw', opacity: c.fire ? 1 : 0, zIndex: 1 }, 'k-soup k-gas');
     c.fryer = kObj('assets/tool_frypot.png', POT.left, POT.top, POT.size); c.fryer.style.zIndex = 2;
-    c.oil = kAdd('', { left: '24cqw', top: '56cqw', width: '52cqw', height: '24cqw', opacity: oiled ? 1 : 0, zIndex: 3,
+    c.oil = kAdd('', { left: '24cqw', top: '72cqw', width: '52cqw', height: '24cqw', opacity: oiled ? 1 : 0, zIndex: 3,
       background: 'radial-gradient(ellipse at 50% 40%, #ffe08a, #f2b544 60%, #d9922a)', boxShadow: 'inset 0 1cqw 2cqw rgba(160,90,20,.35)' }, 'k-soup');
     c.potFront = kObj('assets/tool_frypot_front.png', POT.left, POT.top, POT.size); c.potFront.style.zIndex = 7;
   }
@@ -2892,7 +2896,7 @@
     const c = cook;
     c.fire = false;
     fryerScene(2, false);
-    const bottle = kObj('assets/tool_oil.png', 76, 40, 20); bottle.classList.add('hit'); bottle.style.zIndex = 8;
+    const bottle = kObj('assets/tool_oil.png', 77, 52, 19); bottle.classList.add('hit'); bottle.style.zIndex = 8;
     kDrag(bottle, 'assets/tool_oil.png', c.fryer, () => {
       bottle.remove();
       kPour('assets/tool_oil.png', c.fryer, { color: 'linear-gradient(#ffe7a0, #f2b544)', dots: ['#ffe08a', '#f2b544'], w: 20, ms: 1600, surface: c.oil });
@@ -2905,8 +2909,8 @@
   function chkFire() {
     const c = cook;
     fryerScene(3, true);
-    const knob = kAdd('', { left: '43.5cqw', top: '122cqw', width: '13cqw', height: '13cqw', zIndex: 8 }, 'obj hit k-knob');
-    const finger = kAdd('👆', { left: '45.5cqw', top: '127cqw', zIndex: 9 }, 'k-finger');   // 손잡이를 톡톡 누르는 손가락 (글자 없는 안내)
+    const knob = kAdd('', { left: '42.5cqw', top: '140.5cqw', width: '15cqw', height: '15cqw', zIndex: 8 }, 'obj hit k-knob');
+    const finger = kAdd('👆', { left: '45.5cqw', top: '146cqw', zIndex: 9 }, 'k-finger');   // 손잡이를 톡톡 누르는 손가락 (글자 없는 안내)
     knob.addEventListener('click', () => {
       if (c.fire) return;
       c.fire = true; knob.remove(); finger.remove();
@@ -2925,35 +2929,48 @@
     const c = cook;
     fryerScene(4, true);
     const cq = $('stage').getBoundingClientRect().width / 100;
-    const B = 48, BL = 29.5, BT = 42;                // 채반 크기·최종 위치(cqw) — 아랫부분이 기름에 잠기는 높이
-    const basket = kAdd('<img src="assets/tool_basket.png" alt=""><div class="k-bpcs"></div>', { left: BL + 'cqw', top: BT + 'cqw', width: B + 'cqw', height: B + 'cqw', zIndex: 4 }, 'k-basket');
+    const B = 48, BL = 29.5, BT = 58;                // 채반 크기·최종 위치(cqw) — 아랫부분이 기름에 잠기는 높이
+    // 채반(뒤 전체) → 치킨 → 채반 앞쪽 테두리·망 순서로 겹쳐서 치킨이 채반 안에 든 것처럼
+    const basket = kAdd('<img src="assets/tool_basket.png" alt=""><div class="k-bpcs"></div><img src="assets/tool_basket_front.png" alt="">', { left: BL + 'cqw', top: BT + 'cqw', width: B + 'cqw', height: B + 'cqw', zIndex: 4 }, 'k-basket');
     const layer = basket.querySelector('.k-bpcs');
     // 기름 앞쪽(반투명, 아래 반쪽) → 채반 아랫부분이 기름에 잠긴 것처럼
-    kAdd('', { left: '24cqw', top: '68cqw', width: '52cqw', height: '12cqw', zIndex: 5, background: 'linear-gradient(rgba(242,181,68,.35), rgba(226,150,50,.75))', borderRadius: '0 0 50% 50% / 0 0 100% 100%' }, 'k-soup');
+    kAdd('', { left: '24cqw', top: '84cqw', width: '52cqw', height: '12cqw', zIndex: 5, background: 'linear-gradient(rgba(242,181,68,.35), rgba(226,150,50,.75))', borderRadius: '0 0 50% 50% / 0 0 100% 100%' }, 'k-soup');
     // 채반 망 안쪽 범위 — 치킨은 이 안에서만 움직임
-    const W = B * cq, x0 = .2 * W, x1 = .66 * W, y0 = .34 * W, y1 = .7 * W, R = 4.4 * cq;
+    // 채반 망 안쪽 = 테두리 타원(중심 cx, cyR) 아래쪽 반타원. 치킨은 이 모양 안에서만 움직임 (W 기준 비율은 채반 그림에서 잰 값)
+    const W = B * cq, R = 4.4 * cq, cx = .44 * W, cyR = .45 * W, ex = .31 * W - R, ey = .4 * W - R;
+    const clampP = p => {
+      if (p.y < cyR - .06 * W) { p.y = cyR - .06 * W; p.vy = Math.abs(p.vy) * .3; }
+      if (p.y <= cyR) {                                  // 테두리 높이 위: 좌우만 막음
+        if (p.x < cx - ex) { p.x = cx - ex; p.vx = Math.abs(p.vx) * .5; }
+        if (p.x > cx + ex) { p.x = cx + ex; p.vx = -Math.abs(p.vx) * .5; }
+        return;
+      }
+      const dx = (p.x - cx) / ex, dy = (p.y - cyR) / ey, d = Math.hypot(dx, dy);
+      if (d > 1) {                                       // 망 밖으로 나가려 하면 안쪽 벽으로 되돌리고 튕김
+        p.x = cx + dx / d * ex; p.y = cyR + dy / d * ey;
+        let ux = dx / ex, uy = dy / ey; const ul = Math.hypot(ux, uy); ux /= ul; uy /= ul;
+        const vn = p.vx * ux + p.vy * uy;
+        if (vn > 0) { p.vx -= 1.45 * vn * ux; p.vy -= 1.45 * vn * uy; p.vx *= .9; }
+      }
+    };
     const pcs = Array.from({ length: CHK_N }, (_, i) => {
       const el = makePiece(layer, 0, 0);
       el.style.width = el.style.height = (R * 2.2 / cq) + 'cqw';
       el.children[0].style.opacity = 0; el.children[1].style.opacity = 1;
-      return { el, x: x0 + R + (i % 4) * (x1 - x0 - 2 * R) / 3, y: y1 - R - Math.floor(i / 4) * R * 1.5, vx: 0, vy: 0, a: Math.random() * 60 - 30 };
+      const p = { el, x: cx + ((i % 4) - 1.5) * R * 1.5, y: cyR + ey * .8 - Math.floor(i / 4) * R * 1.4, vx: 0, vy: 0, a: Math.random() * 60 - 30 };
+      clampP(p);
+      return p;
     });
     const draw = () => pcs.forEach(p => { p.el.style.left = p.x + 'px'; p.el.style.top = p.y + 'px'; p.el.style.rotate = p.a + 'deg'; });
-    const clampP = p => {
-      if (p.x < x0 + R) { p.x = x0 + R; p.vx = Math.abs(p.vx) * .5; }
-      if (p.x > x1 - R) { p.x = x1 - R; p.vx = -Math.abs(p.vx) * .5; }
-      if (p.y > y1 - R) { p.y = y1 - R; p.vy = -Math.abs(p.vy) * .35; p.vx *= .85; }
-      if (p.y < y0 - 2 * cq) { p.y = y0 - 2 * cq; p.vy = Math.abs(p.vy) * .3; }
-    };
     draw();
     // 채반 내려가기
     let bx = 0, by = 0, tx = 0, ty = 0, pvx = 0, pvy = 0, fry = 0, ended = false, ready = false;
     basket.animate([{ translate: '0 -24cqw' }, { translate: '0 0' }], { duration: 900, easing: 'cubic-bezier(.5,0,.4,1.3)' })
       .onfinish = () => { ready = true; kPop('치이이익~', 50, 56, '#e0702a'); };
-    kAdd('바삭바삭', { left: '50cqw', top: '140cqw' }, 'k-glabel');
-    const fill = kGauge(15, 145, 70, []).querySelector('.fill');
+    kAdd('바삭바삭', { left: '40cqw', top: '160cqw' }, 'k-glabel');
+    const fill = kGauge(8, 165, 64, []).querySelector('.fill');
     // 흔들기: 화면을 끌면 채반이 손가락을 따라 움직이고, 손을 떼면 그 자리에 멈춤
-    const area = kAdd('', { left: '0cqw', top: '30cqw', width: '100cqw', height: '108cqw', zIndex: 9 }, 'obj hit');
+    const area = kAdd('', { left: '0cqw', top: '46cqw', width: '100cqw', height: '108cqw', zIndex: 9 }, 'obj hit');
     let drag = null;
     area.addEventListener('pointerdown', e => { e.preventDefault(); capPtr(area, e); drag = { x: e.clientX - bx, y: e.clientY - by }; });
     area.addEventListener('pointermove', e => {
@@ -2983,7 +3000,7 @@
         } else {                                        // 멈추면 바닥에 내려앉고 금방 정지
           p.vy += 160 * cq * dt;
           p.vx *= .8; p.vy *= .8;
-          if (Math.abs(p.vx) < 2 * cq && Math.abs(p.vy) < 2 * cq && p.y >= y1 - R - .5) { p.vx = 0; p.vy = 0; }
+          if (Math.abs(p.vx) < 2 * cq && Math.abs(p.vy) < 3 * cq) { p.vx = 0; p.vy = 0; }
         }
         p.x += p.vx * dt; p.y += p.vy * dt;
         p.a += p.vx * dt * 1.2;
@@ -3025,14 +3042,14 @@
   function chkSauce() {
     const c = cook;
     resetStage(5);
-    chickenBowl(25, 52, 50);
+    chickenBowl(25, 58, 50);
     c.tops = []; c.secret = null; c.secretImg = null;
-    c.topLayer = kAdd('', { left: '25cqw', top: '52cqw', width: '50cqw', height: '50cqw' }, 'k-in k-tops');
-    c.ovGeom = { cy: 49, w: 74 };           // 토핑 그림이 놓일 자리 (볼 속 치킨 더미 기준, %)
+    c.topLayer = kAdd('', { left: '25cqw', top: '58cqw', width: '50cqw', height: '50cqw' }, 'k-in k-tops');
+    c.ovGeom = { cy: 42, w: 84 };           // 토핑 그림이 놓일 자리 (볼 속 치킨 더미 기준, %)
     c.dropTarget = c.bowl;
     c.onDropItem = addTopping;
     renderTable(); tableHint();
-    c.topBadge = kAdd(`토핑 0/${MAX_TOPS}`, { left: '50cqw', top: '98cqw' }, 'k-badge');
+    c.topBadge = kAdd(`토핑 0/${MAX_TOPS}`, { left: '50cqw', top: '104cqw' }, 'k-badge');
     kGuide('재료를 끌어다 치킨에 토핑해요! 조합하면 비밀이…?');
     kNext('완성 ▶', false, finishChicken);
   }
@@ -3070,7 +3087,7 @@
       const p = document.createElement('span');
       p.className = 'k-puff';
       const s = 8 + Math.random() * 10;
-      Object.assign(p.style, { left: '50cqw', top: '76cqw', width: s + 'cqw', height: s + 'cqw' });
+      Object.assign(p.style, { left: '50cqw', top: '80cqw', width: s + 'cqw', height: s + 'cqw' });
       $('cook').appendChild(p);
       const ang = Math.random() * Math.PI * 2, dist = 12 + Math.random() * 22;
       p.animate([{ transform: 'translate(-50%,-50%) scale(.2)', opacity: 1 },
@@ -3084,9 +3101,9 @@
       c.bowlIn.style.visibility = 'hidden';
       if (c.bowlFront) c.bowlFront.style.visibility = 'hidden';
       if (c.secretImg) c.secretImg.remove();
-      const img = c.secretImg = kObj(`assets/${sec.id}.png`, 20, 46, 60);
+      const img = c.secretImg = kObj(`assets/${sec.id}.png`, 20, 50, 60);
       c.topLayer.innerHTML = '';
-      Object.assign(c.topLayer.style, { left: '20cqw', top: '46cqw', width: '60cqw', height: '60cqw' });
+      Object.assign(c.topLayer.style, { left: '20cqw', top: '50cqw', width: '60cqw', height: '60cqw' });
       kStage.appendChild(c.topLayer);
       c.ovGeom = { cy: 40, w: 72 };
       img.animate([{ transform: 'scale(.3) rotate(-12deg)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: .7 }, { transform: 'scale(1)' }], { duration: 600, easing: 'ease-out' });
