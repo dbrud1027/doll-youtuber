@@ -2708,7 +2708,7 @@
   function malaBroth() {
     const c = cook;
     malaScene(1);
-    const kettle = kObj('assets/tool_broth.png', 72, 127, 27);          // 냄비 아래쪽(버너 오른쪽) kettle.classList.add('hit'); kRise(kettle);
+    const kettle = kObj('assets/tool_broth.png', 72, 127, 27); kettle.classList.add('hit'); kRise(kettle);   // 냄비 아래쪽(버너 오른쪽)
     kDrag(kettle, 'assets/tool_broth.png', c.pot, () => {
       kettle.remove();
       kPour('assets/tool_broth.png', c.pot, { color: 'linear-gradient(#ffffff, #f3e9d6)', dots: ['#ffffff', '#f6efe0'], w: 27, ms: 1500, surface: c.soup });
@@ -2926,7 +2926,7 @@
     resetStage(0);
     Object.assign(c, { flavor: null, coat: 0, fried: false });
     chickenBowl(14, 64, 72);
-    const flour = kObj('assets/tool_flour.png', 38, 135, 24);          // 볼 바로 아래 가운데 flour.classList.add('hit'); kRise(flour);
+    const flour = kObj('assets/tool_flour.png', 38, 135, 24); flour.classList.add('hit'); kRise(flour);   // 볼 바로 아래 가운데
     kDrag(flour, 'assets/tool_flour.png', c.bowl, () => {
       flour.remove();
       kPour('assets/tool_flour.png', c.bowl, { sprinkle: true, dots: ['#ffffff', '#fff3d6', '#f3e6c8'], w: 26, ms: 1400, surface: c.flourBed });
@@ -2996,7 +2996,7 @@
     const c = cook;
     c.fire = false;
     fryerScene(2, false);
-    const bottle = kObj('assets/tool_oil.png', 72, 133, 19);           // 냄비 아래쪽 오른쪽 (가스 밸브는 왼쪽) bottle.classList.add('hit'); bottle.style.zIndex = 8; kRise(bottle);
+    const bottle = kObj('assets/tool_oil.png', 72, 133, 19); bottle.classList.add('hit'); bottle.style.zIndex = 8; kRise(bottle);   // 냄비 아래쪽 오른쪽 (가스 밸브는 왼쪽)
     kDrag(bottle, 'assets/tool_oil.png', c.fryer, () => {
       bottle.remove();
       kPour('assets/tool_oil.png', c.fryer, { color: 'linear-gradient(#ffe7a0, #f2b544)', dots: ['#ffe08a', '#f2b544'], w: 20, ms: 1600, surface: c.oil });
