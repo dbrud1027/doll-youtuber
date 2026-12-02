@@ -260,6 +260,8 @@
   .k-stream { position: absolute; z-index: 35; width: 2.4cqw; border-radius: 2cqw; transform: translateX(-50%); opacity: .9; pointer-events: none; animation: streamIn .25s ease-out; transform-origin: top; }
   @keyframes streamIn { from { transform: translateX(-50%) scaleY(0); } }
   .k-knob { border-radius: 50%; animation: knobPulse 1s ease-in-out infinite; }
+  .k-finger { position: absolute; font-size: 11cqw; pointer-events: none; transform-origin: 30% 10%; filter: drop-shadow(0 .8cqw .6cqw rgba(0,0,0,.25)); animation: fingerTap 1s ease-in-out infinite; }
+  @keyframes fingerTap { 0%, 100% { transform: translate(1.5cqw, 3cqw) rotate(-12deg); } 45% { transform: translate(0, 0) rotate(-12deg) scale(.92); } 55% { transform: translate(0, 0) rotate(-12deg) scale(.92); } }
   @keyframes knobPulse { 0%, 100% { box-shadow: 0 0 0 .6cqw rgba(255,154,82,.7); } 50% { box-shadow: 0 0 0 2.4cqw rgba(255,154,82,0); } }
   .k-basket { position: absolute; pointer-events: none; }
   #cook.rangebg { background-image: url('assets/cook_bg_range.jpg'); }
@@ -270,6 +272,7 @@
   .k-basket > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .k-bpcs { position: absolute; inset: 0; }
   /* 치킨 토핑 */
+  .k-tops .k-ov { position: absolute; transform: none; height: auto; aspect-ratio: 3 / 2; object-fit: contain; pointer-events: none; filter: drop-shadow(0 .3cqw .3cqw rgba(0,0,0,.18)); }
   .k-tops .k-drizzle { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 .3cqw .2cqw rgba(0,0,0,.2)); }
   .k-dot { position: absolute; border-radius: 40%; transform: translate(-50%, -50%); box-shadow: 0 .2cqw .2cqw rgba(0,0,0,.15); animation: dotIn .35s ease-out both; }
   @keyframes dotIn { from { opacity: 0; transform: translate(-50%, -260%); } }
@@ -2896,9 +2899,10 @@
     const c = cook;
     fryerScene(3, true);
     const knob = kAdd('', { left: '43.5cqw', top: '122cqw', width: '13cqw', height: '13cqw', zIndex: 8 }, 'obj hit k-knob');
+    const finger = kAdd('👆', { left: '45.5cqw', top: '127cqw', zIndex: 9 }, 'k-finger');   // 손잡이를 톡톡 누르는 손가락 (글자 없는 안내)
     knob.addEventListener('click', () => {
       if (c.fire) return;
-      c.fire = true; knob.remove();
+      c.fire = true; knob.remove(); finger.remove();
       c.gas.animate([{ opacity: 0, transform: 'scale(.4)' }, { opacity: 1, transform: 'scale(1)' }], { duration: 400, fill: 'forwards' });
       kPop('딸깍! 화르륵🔥', 50, 112, '#ff5c2f'); kCam('wow', '불 켰다!');
       for (let i = 0; i < 6; i++) setTimeout(() => {
@@ -3010,13 +3014,14 @@
     });
   }
   // ===== 치킨 ⑤ 토핑하기: 후라이드 위에 재료를 여러 개 올림, 시크릿 조합이면 "펑!" 유명 치킨으로 변신 =====
-  const MAX_TOPS = 5;
+  const MAX_TOPS = 6;
   function chkSauce() {
     const c = cook;
     resetStage(5);
     chickenBowl(25, 52, 50);
-    c.tops = []; c.secret = null;
+    c.tops = []; c.secret = null; c.secretImg = null;
     c.topLayer = kAdd('', { left: '25cqw', top: '52cqw', width: '50cqw', height: '50cqw' }, 'k-in k-tops');
+    c.ovGeom = { cy: 49, w: 74 };           // 토핑 그림이 놓일 자리 (볼 속 치킨 더미 기준, %)
     c.dropTarget = c.bowl;
     c.onDropItem = addTopping;
     renderTable(); tableHint();
@@ -3026,7 +3031,6 @@
   }
   function addTopping(t) {
     const c = cook;
-    if (c.secret) { kToast('시크릿 치킨 완성! 완성 버튼을 눌러요'); return; }
     if (c.tops.includes(t.id)) { kToast(`${t.name}은(는) 이미 올렸어요!`); return; }
     if (c.tops.length >= MAX_TOPS) { kToast(`토핑은 ${MAX_TOPS}개까지!`); return; }
     c.tops.push(t.id);
@@ -3038,36 +3042,19 @@
     kCam('excited', `${t.name}!`);
     if (Math.random() < .5) kChat(pick([`${t.name} 추가요~`, `오 ${t.name}!`, '토핑 조합 궁금하다', '뭐가 나올까ㄷㄷ']));
     kNext('완성 ▶', true, finishChicken);
-    const sec = SECRETS.find(s => s.ids.includes(t.id) && s.ids.every(id => c.tops.includes(id)));
+    // 새로 올린 재료로 완성되는 조합이 있으면 (이미 시크릿 치킨이어도) 그 치킨으로 다시 변신
+    const sec = SECRETS.find(s => s !== c.secret && s.ids.includes(t.id) && s.ids.every(id => c.tops.includes(id)));
     if (sec) { c.secret = sec; setTimeout(() => secretPop(sec), 1150); }
   }
-  // 토핑 모양: 소스는 지그재그로 뿌린 줄, 가루·채소는 작은 점들
+  // 토핑 그림(ov_*)을 치킨 위에 얹음: 소스는 왼→오로 뿌려지고, 가루·채소는 위에서 솔솔 떨어짐
   function drawTopping(t) {
-    const L = cook.topLayer;
-    if (t.type === 'sauce') {
-      const svg = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
-      svg.setAttribute('viewBox', '0 0 100 100'); svg.classList.add('k-drizzle');
-      for (let k = 0; k < 2; k++) {
-        const pts = []; const y0 = 36 + k * 10 + Math.random() * 4;
-        for (let x = 30; x <= 70; x += 5) pts.push(`${x},${y0 + (x / 5 % 2 ? 7 : -2) + Math.random() * 3}`);
-        const pl = document.createElementNS('http://www.w3.org/2000/svg', 'polyline');
-        pl.setAttribute('points', pts.join(' '));
-        Object.entries({ fill: 'none', stroke: t.color, 'stroke-width': 1.8, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }).forEach(([k2, v]) => pl.setAttribute(k2, v));
-        svg.appendChild(pl);
-      }
-      L.appendChild(svg);
-      svg.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 500, easing: 'ease-out' });
-    } else {
-      for (let k = 0; k < 26; k++) {
-        const d = document.createElement('span');
-        d.className = 'k-dot';
-        const ang = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random());
-        const s = .8 + Math.random() * 1.1;
-        Object.assign(d.style, { left: (50 + Math.cos(ang) * r * 23) + '%', top: (48 + Math.sin(ang) * r * 13) + '%', width: s + 'cqw', height: (s * (t.id === 'green' || t.id === 'chili' ? .5 : 1)) + 'cqw',
-          background: pick(t.dots), rotate: (Math.random() * 180) + 'deg', animationDelay: (k * 12) + 'ms' });
-        L.appendChild(d);
-      }
-    }
+    const c = cook, g = c.ovGeom;
+    const img = document.createElement('img');
+    img.src = `assets/ov_${t.id}.png`; img.alt = t.name; img.className = 'k-ov';
+    Object.assign(img.style, { width: g.w + '%', left: (50 - g.w / 2) + '%', top: (g.cy - g.w / 3) + '%' });
+    c.topLayer.appendChild(img);
+    if (t.type === 'sauce') img.animate([{ clipPath: 'inset(0 100% 0 0)' }, { clipPath: 'inset(0 0 0 0)' }], { duration: 650, easing: 'ease-out' });
+    else img.animate([{ transform: 'translateY(-14%)', opacity: 0 }, { transform: 'none', opacity: 1 }], { duration: 450, easing: 'ease-out' });
   }
   // 시크릿 레시피 발동: 먼지가 팡 터지고 유명 치킨으로 변신
   function secretPop(sec) {
@@ -3086,8 +3073,15 @@
     kPop('펑!!', 50, 66, '#ff5c86');
     c.bowl.classList.remove('k-shake'); void c.bowl.offsetWidth; c.bowl.classList.add('k-shake');
     setTimeout(() => {
-      c.bowlIn.style.visibility = 'hidden'; c.topLayer.style.visibility = 'hidden';
-      const img = kObj(`assets/${sec.id}.png`, 20, 46, 60);
+      // 볼 속 치킨 → 유명 치킨 그림으로 교체. 지금까지 토핑은 그림에 녹아들고, 토핑 층은 새 치킨 위로 옮겨서 계속 올릴 수 있게
+      c.bowlIn.style.visibility = 'hidden';
+      if (c.bowlFront) c.bowlFront.style.visibility = 'hidden';
+      if (c.secretImg) c.secretImg.remove();
+      const img = c.secretImg = kObj(`assets/${sec.id}.png`, 20, 46, 60);
+      c.topLayer.innerHTML = '';
+      Object.assign(c.topLayer.style, { left: '20cqw', top: '46cqw', width: '60cqw', height: '60cqw' });
+      kStage.appendChild(c.topLayer);
+      c.ovGeom = { cy: 40, w: 72 };
       img.animate([{ transform: 'scale(.3) rotate(-12deg)', opacity: 0 }, { transform: 'scale(1.1)', opacity: 1, offset: .7 }, { transform: 'scale(1)' }], { duration: 600, easing: 'ease-out' });
       const isNew = !secretsFound.has(sec.id);
       secretsFound.add(sec.id); updateBook();
@@ -3107,7 +3101,8 @@
       showDone({
         food: { id: 'chicken', name: s.name, emo: s.id, spicy: !!s.spicy },
         img: `assets/${s.id}.png`, stages: [`assets/${s.id}.png`, `assets/${s.id}_half.png`], empty: 'assets/empty_chickenbox.png',
-        w: 88, size: CHK_N, sub: `✨ 시크릿 레시피 · ${s.ids.map(id => topById(id).name).join(' + ')}`,
+        w: 88, size: CHK_N, sub: `✨ 시크릿 레시피 · ${s.ids.map(id => topById(id).name).join(' + ')}` +
+          (c.tops.some(id => !s.ids.includes(id)) ? ` · 추가 토핑 ${c.tops.filter(id => !s.ids.includes(id)).map(id => topById(id).name).join(', ')}` : ''),
       });
       return;
     }
