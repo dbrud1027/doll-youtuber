@@ -272,6 +272,11 @@
   .k-basket > img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
   .k-bpcs { position: absolute; inset: 0; }
   /* 치킨 토핑 */
+  /* 완성 화면·먹방 접시 위 토핑 (치킨 상자 그림의 치킨 더미 자리: 가운데, 위에서 40%) */
+  .k-donebox { position: relative; }
+  .k-donebox #kDoneImg { width: 100%; height: 100%; }
+  .k-donetops { position: absolute; inset: 0; pointer-events: none; animation: arrivePop2 .6s cubic-bezier(.2,1.5,.4,1); }
+  .k-done .k-dov, .dish .dish-ov { position: absolute; left: 14%; top: 16%; width: 72%; height: 48%; object-fit: contain; pointer-events: none; transition: opacity .3s, transform .3s; filter: drop-shadow(0 .3cqw .3cqw rgba(0,0,0,.18)); }
   .k-tops .k-ov { position: absolute; transform: none; height: auto; aspect-ratio: 3 / 2; object-fit: contain; pointer-events: none; filter: drop-shadow(0 .3cqw .3cqw rgba(0,0,0,.18)); }
   .k-tops .k-drizzle { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 .3cqw .2cqw rgba(0,0,0,.2)); }
   .k-dot { position: absolute; border-radius: 40%; transform: translate(-50%, -50%); box-shadow: 0 .2cqw .2cqw rgba(0,0,0,.15); animation: dotIn .35s ease-out both; }
@@ -356,7 +361,7 @@
   .k-done img { position: relative; width: 82cqw; height: 82cqw; object-fit: contain; animation: arrivePop2 .6s cubic-bezier(.2,1.5,.4,1); }
   @keyframes arrivePop2 { from { transform: scale(.2) rotate(-10deg); opacity: 0; } to { transform: none; opacity: 1; } }
   .k-done b { position: relative; font-weight: normal; font-size: 8cqw; color: #e0702a; text-shadow: 0 .6cqw 0 #fff; }
-  .k-done small { position: relative; font-size: 3.8cqw; color: #8a5a3a; }
+  .k-done small { position: relative; font-size: 3.6cqw; color: #8a5a3a; max-width: 84cqw; text-align: center; line-height: 1.4; }
   .k-done .order-btn { position: relative; margin-top: 2cqw; background: #ff5c86; }
   .k-uitem { position: relative; width: 52cqw; height: 52cqw; }
   .k-uitem img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; }
@@ -888,7 +893,7 @@
     <!-- 완성 -->
     <div class="k-done" id="kDone" hidden>
       <div class="k-rays"></div>
-      <img id="kDoneImg" src="" alt="">
+      <div class="k-donebox" id="kDoneBox"><img id="kDoneImg" src="" alt=""><div class="k-donetops" id="kDoneTops"></div></div>
       <b id="kDoneTitle"></b>
       <small id="kDoneSub"></small>
       <button class="order-btn" id="kEat">🔴 먹방 시작!</button>
@@ -1918,7 +1923,7 @@
     const b = document.createElement('button');
     b.className = 'dish';
     Object.assign(b.style, { width: w + 'cqw', height: w + 'cqw', left: (50 - w / 2) + 'cqw', top: (BIG_BASE - w * .92) + 'cqw', zIndex: 10 });
-    b.innerHTML = `<img src="${p.imgs[0]}" alt="${p.food.name}">` + `<span class="pips">${'<i></i>'.repeat(p.left)}</span>`;
+    b.innerHTML = `<img src="${p.imgs[0]}" alt="${p.food.name}">` + topOverlayHTML(p.overlays, 'dish-ov') + `<span class="pips">${'<i></i>'.repeat(p.left)}</span>`;
     b.addEventListener('pointerdown', e => { e.preventDefault(); bite(p); });
     $('foods').appendChild(b);
     p.el = b;
@@ -1990,6 +1995,8 @@
     if (p.left > 0) img.src = p.imgs[nextIdx];
     b.classList.remove('hit'); void b.offsetWidth; b.classList.add('hit');
     b.querySelectorAll('.pips i').forEach((pip, i) => pip.classList.toggle('off', i >= p.left));
+    // 얹은 토핑도 먹을수록 줄어듦 (반쯤 먹으면 반투명, 다 먹으면 사라짐)
+    b.querySelectorAll('.dish-ov').forEach(o => { o.style.opacity = p.left / p.imgs.length; o.style.transform = `scale(${.75 + .25 * p.left / p.imgs.length})`; });
 
     // 편의점 상품의 첫 터치: 먹지 않고 포장만 뜯음
     if (p.unwrap && nextIdx === 1) {
@@ -3101,6 +3108,7 @@
       showDone({
         food: { id: 'chicken', name: s.name, emo: s.id, spicy: !!s.spicy },
         img: `assets/${s.id}.png`, stages: [`assets/${s.id}.png`, `assets/${s.id}_half.png`], empty: 'assets/empty_chickenbox.png',
+        overlays: c.tops.filter(id => !s.ids.includes(id)),      // 변신 뒤에 올린 토핑
         w: 88, size: CHK_N, sub: `✨ 시크릿 레시피 · ${s.ids.map(id => topById(id).name).join(' + ')}` +
           (c.tops.some(id => !s.ids.includes(id)) ? ` · 추가 토핑 ${c.tops.filter(id => !s.ids.includes(id)).map(id => topById(id).name).join(', ')}` : ''),
       });
@@ -3112,6 +3120,7 @@
     showDone({
       food: { id: 'chicken', name: c.tops.length >= 3 ? '토핑 듬뿍 치킨' : base ? `${base.label} 치킨` : '토핑 후라이드', emo: dish === 'food_yangnyeom' ? 'yangnyeom' : 'fried_chicken', spicy: c.tops.includes('hot') || c.tops.includes('chili') },
       img: `assets/${dish}.png`, stages: [`assets/${dish}.png`, `assets/${dish}_half.png`], empty: 'assets/empty_chickenbox.png',
+      overlays: c.tops.filter(id => id !== (base && base.id)),   // 대표 소스는 그림에 이미 들어 있음
       w: 86, size: CHK_N, sub: `토핑: ${c.tops.map(id => topById(id).name).join(', ')}`,
     });
   }
@@ -3125,13 +3134,19 @@
   });
   $('kBookClose').addEventListener('click', () => { $('kBookPop').hidden = true; });
 
+  // 치킨 상자 그림 위 치킨 더미 자리에 토핑 그림(ov_*)들을 겹쳐 그림 (완성 화면·먹방 공통)
+  function topOverlayHTML(ids, cls) {
+    return (ids || []).map(id => `<img class="${cls}" src="assets/ov_${id}.png" alt="">`).join('');
+  }
+
   // --- 완성 → 먹방 ---
   function showDone(r) {
     cook.result = r;
     cookLoop++;
     kNext(null); kGuide('');
     $('kDoneImg').src = r.img;
-    $('kDoneImg').style.width = $('kDoneImg').style.height = Math.min(92, 56 + r.size * 3) + 'cqw';   // 많이 넣을수록 거대
+    $('kDoneBox').style.width = $('kDoneBox').style.height = Math.min(92, 56 + r.size * 3) + 'cqw';   // 많이 넣을수록 거대
+    $('kDoneTops').innerHTML = topOverlayHTML(r.overlays, 'k-dov');   // 그림에 안 들어간 토핑을 위에 얹음
     $('kDoneTitle').textContent = `${r.food.name} 완성!`;
     $('kDoneSub').textContent = r.sub;
     $('kDone').hidden = false;
@@ -3145,7 +3160,7 @@
     const imgs = Array.from({ length: T }, (_, i) => r.stages[Math.min(r.stages.length - 1, Math.floor(i * r.stages.length / T))]);
     mode = 'cook';
     ordered = [{ food: r.food, qty: 1 }];
-    cookPlate = { food: r.food, qty: 1, unwrap: false, imgs, empty: r.empty, w: r.w };
+    cookPlate = { food: r.food, qty: 1, unwrap: false, imgs, empty: r.empty, w: r.w, overlays: r.overlays };
     $('kDone').hidden = true;
     transition(startMukbang);
   });
