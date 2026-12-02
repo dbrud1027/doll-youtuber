@@ -2688,7 +2688,7 @@
   function malaBroth() {
     const c = cook;
     malaScene(1);
-    const kettle = kObj('assets/tool_broth.png', 72, 52, 27); kettle.classList.add('hit'); kRise(kettle);
+    const kettle = kObj('assets/tool_broth.png', 72, 127, 27);          // 냄비 아래쪽(버너 오른쪽) kettle.classList.add('hit'); kRise(kettle);
     kDrag(kettle, 'assets/tool_broth.png', c.pot, () => {
       kettle.remove();
       kPour('assets/tool_broth.png', c.pot, { color: 'linear-gradient(#ffffff, #f3e9d6)', dots: ['#ffffff', '#f6efe0'], w: 27, ms: 1500, surface: c.soup });
@@ -2704,8 +2704,8 @@
   function malaSpice() {
     const c = cook;
     malaScene(2);
-    const jar = kObj('assets/tool_chili.png', 76, 52, 21); jar.classList.add('hit');
-    const label = kAdd('마라 소스', { left: '86cqw', top: '74cqw' }, 'k-badge');
+    const jar = kObj('assets/tool_chili.png', 76, 128, 21); jar.classList.add('hit');   // 냄비 아래쪽(버너 오른쪽)
+    const label = kAdd('마라 소스', { left: '86.5cqw', top: '150cqw' }, 'k-badge');
     kRise(jar, label);
     jar.addEventListener('click', () => {
       if (c.chili >= 3) { kToast('마라는 3단계까지!'); return; }
@@ -2725,8 +2725,8 @@
   function malaAddIn() {
     const c = cook;
     malaScene(3);
-    const bowl = kObj('assets/tool_mixbowl.png', 67, 52, 30); bowl.classList.add('hit');
-    const bin = kAdd('', { left: '67cqw', top: '52cqw', width: '30cqw', height: '30cqw' }, 'k-in');
+    const bowl = kObj('assets/tool_mixbowl.png', 71, 126, 28); bowl.classList.add('hit');   // 냄비 아래쪽(버너 오른쪽)
+    const bin = kAdd('', { left: '71cqw', top: '126cqw', width: '28cqw', height: '28cqw' }, 'k-in');
     c.items.slice(0, 7).forEach((id, i) => {
       const p = document.createElement('img');
       p.src = `assets/mala_${id}_cut.png`;
@@ -2859,7 +2859,7 @@
     resetStage(0);
     Object.assign(c, { flavor: null, coat: 0, fried: false });
     chickenBowl(14, 64, 72);
-    const flour = kObj('assets/tool_flour.png', 73, 50, 24); flour.classList.add('hit'); kRise(flour);
+    const flour = kObj('assets/tool_flour.png', 38, 135, 24);          // 볼 바로 아래 가운데 flour.classList.add('hit'); kRise(flour);
     kDrag(flour, 'assets/tool_flour.png', c.bowl, () => {
       flour.remove();
       kPour('assets/tool_flour.png', c.bowl, { sprinkle: true, dots: ['#ffffff', '#fff3d6', '#f3e6c8'], w: 26, ms: 1400, surface: c.flourBed });
@@ -2929,7 +2929,7 @@
     const c = cook;
     c.fire = false;
     fryerScene(2, false);
-    const bottle = kObj('assets/tool_oil.png', 77, 52, 19); bottle.classList.add('hit'); bottle.style.zIndex = 8; kRise(bottle);
+    const bottle = kObj('assets/tool_oil.png', 72, 133, 19);           // 냄비 아래쪽 오른쪽 (가스 밸브는 왼쪽) bottle.classList.add('hit'); bottle.style.zIndex = 8; kRise(bottle);
     kDrag(bottle, 'assets/tool_oil.png', c.fryer, () => {
       bottle.remove();
       kPour('assets/tool_oil.png', c.fryer, { color: 'linear-gradient(#ffe7a0, #f2b544)', dots: ['#ffe08a', '#f2b544'], w: 20, ms: 1600, surface: c.oil });
