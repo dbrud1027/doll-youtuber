@@ -3525,29 +3525,69 @@
   // ===== 도시락: 칸을 가득 채우면 완성 → 잔디밭 소풍 먹방 =====
   const BOX_SLOTS = [{ x: 25, y: 32, w: 24, h: 14 }, { x: 50.5, y: 32, w: 24, h: 14 }, { x: 76, y: 32, w: 24, h: 14 },   // 도시락통 그림에서 잰 칸
                      { x: 25, y: 51, w: 24, h: 18 }, { x: 50.5, y: 51, w: 24, h: 18 }, { x: 76, y: 51, w: 24, h: 18 }];
+  // 칸 하나 = 음식 한 종류. 같은 음식을 놓을 때마다 양이 1→2→3단계로 늘어남 (그림: <id>_<단계>.png, 칸 모양 3:2)
+  // 다른 음식은 못 놓음. 단, A+B=C 시크릿 조합이면 A 칸에 B를 놓을 수 있고 → 그 양 그대로 C로 변신. C 칸에 A·B를 놓으면 C가 늘어남
+  const DS_MAX = 3, DS_BOX = { l: 12, t: 44, s: 76 };
   function dosiPick() {
-    boxPick({ dish: 'dosirak', img: 'assets/tool_lunchbox.png', box: { l: 12, t: 44, s: 76 }, slots: BOX_SLOTS, chat: '도시락 싸서 소풍 가고 싶다',
-      after: () => {
-        const c = cook, n = filledSlots();
-        c.badge.textContent = `${n}/${BOX_SLOTS.length}칸`;
-        if (n === BOX_SLOTS.length && !c.full) {
-          c.full = true;
-          setTimeout(() => {      // 마지막 칸에 시크릿이 터지면 칸이 비니까, 정말 꽉 찼을 때만 완성
-            if (cook !== c || filledSlots() < BOX_SLOTS.length || c.pending) { c.full = false; return; }
-            kPop('도시락 완성!!', 50, 64, '#ff5c86'); kCam('wow', '꽉 찼다!');
-            setTimeout(finishDosirak, 900);
-          }, 700);
-        }
-      } });
-    cook.badge = kAdd(`0/${BOX_SLOTS.length}칸`, { left: '50cqw', top: '104cqw' }, 'k-badge');
+    const c = cook;
+    resetStage(0);
+    Object.assign(c, { ds: BOX_SLOTS.map(() => null), secretsHit: [] });
+    c.cont = kObj('assets/tool_lunchbox.png', DS_BOX.l, DS_BOX.t, DS_BOX.s);
+    c.contIn = kAdd('', { left: DS_BOX.l + 'cqw', top: DS_BOX.t + 'cqw', width: DS_BOX.s + 'cqw', height: DS_BOX.s + 'cqw', isolation: 'isolate' }, 'k-in');
+    c.badge = kAdd(`0/${BOX_SLOTS.length}칸`, { left: '50cqw', top: '104cqw' }, 'k-badge');
+    c.dropTarget = c.cont;
+    c.onDropItem = (it, ev) => dsDrop(it, nearestSlot(BOX_SLOTS, c.cont, ev, () => true));   // 손가락을 놓은 그 칸
+    renderTable();
+    kNext('완성 ▶', false, finishDosirak);
+  }
+  function dsDrop(it, i) {
+    const c = cook, cur = c.ds[i];
+    const nm = id => (itemAny('dosirak', id) || (SECRET_BY.dosirak || []).find(s => s.id === id) || {}).name;
+    if (!cur) { c.ds[i] = { id: it.id, n: 1 }; dsDraw(i, 'add'); }
+    else if (cur.id === it.id || (cur.sec && cur.sec.ids.includes(it.id))) {         // 같은 음식(또는 시크릿 C의 재료) → 양 늘리기
+      if (cur.n >= DS_MAX) { kToast('이 칸은 꽉 찼어요!'); return; }
+      cur.n++; dsDraw(i, 'add');
+    } else {
+      const sec = !cur.sec && (SECRET_BY.dosirak || []).find(s => s.ids.includes(cur.id) && s.ids.includes(it.id) && cur.id !== it.id);
+      if (!sec) { kToast(`${nm(cur.id)} 칸에는 ${nm(cur.id)}만 담을 수 있어요!`); kShake(c.ds[i].el); return; }
+      c.ds[i] = { id: sec.id, n: cur.n, sec, el: cur.el };                             // 쌓였던 양 그대로 C로 변신
+      const r = c.cont.getBoundingClientRect(), st = $('stage').getBoundingClientRect(), cq = st.width / 100, s = BOX_SLOTS[i];
+      kPuff((r.left - st.left) / cq + DS_BOX.s * s.x / 100, (r.top - st.top) / cq + DS_BOX.s * s.y / 100);
+      kPop('펑!!', 50, DS_BOX.t + 10, '#ff5c86');
+      kShake(c.cont, c.contIn);
+      dsDraw(i, 'secret');
+      c.secretsHit.push(sec); secretBanner('dosirak', sec);
+    }
+    squashObj(c.cont, c.contIn);
+    kCam('excited', pick(['쏙!', '듬뿍!', `${it.name}!`]));
+    if (Math.random() < .4) kChat(pick([`${it.name} 좋아요!`, '도시락 싸서 소풍 가고 싶다', '칸칸이 꽉꽉!']));
+    const n = c.ds.filter(Boolean).length;
+    c.badge.textContent = `${n}/${BOX_SLOTS.length}칸`;
+    kNext('완성 ▶', n > 0, finishDosirak);
+  }
+  // 칸 모양(3:2) 그림을 칸 너비에 맞추고, 아래 테두리에 맞춰 놓음 (양이 많으면 위로 봉긋)
+  function dsGeom(i) {
+    const s = BOX_SLOTS[i], w = s.w * .97, h = w / 1.5;          // 3단계(가득)가 칸 벽을 넘지 않는 너비
+    return { x: s.x, y: s.y + s.h / 2 - h / 2 - .3, w, h };
+  }
+  function dsDraw(i, how) {
+    const c = cook, f = c.ds[i], g = dsGeom(i);
+    if (!f.el) { f.el = document.createElement('img'); c.contIn.appendChild(f.el); }
+    f.el.src = `assets/${f.id}_${f.n}.png`;
+    Object.assign(f.el.style, { left: g.x + '%', top: g.y + '%', width: g.w + '%', height: g.h + '%', zIndex: Math.round(BOX_SLOTS[i].y), objectFit: 'contain' });
+    if (how === 'secret') f.el.animate([{ transform: 'translate(-50%,-50%) scale(.3) rotate(-10deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.12)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-50%) scale(1)' }], { duration: 500, easing: 'ease-out' });
+    else f.el.animate([{ transform: 'translate(-50%,-62%) scale(.92)', opacity: .5 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.3,1.5,.5,1)' });
   }
   function finishDosirak() {
     const c = cook, sec = c.secretsHit[c.secretsHit.length - 1];
+    const layers = c.ds.map((f, i) => f && { src: `assets/${f.id}_${f.n}.png`, ...dsGeom(i), z: 2 + Math.round(BOX_SLOTS[i].y), g: i }).filter(Boolean);
+    const total = c.ds.reduce((a, f) => a + (f ? f.n : 0), 0);
+    const name = id => (itemAny('dosirak', id) || (SECRET_BY.dosirak || []).find(s => s.id === id) || {}).name;
     showDone({
-      food: { id: 'dosirak', name: sec ? `${sec.name} 도시락` : '솜이표 소풍 도시락', emo: 'dosirak' },
+      food: { id: 'dosirak', name: sec ? `${sec.name} 도시락` : total >= 15 ? '꽉꽉 소풍 도시락' : '솜이표 소풍 도시락', emo: 'dosirak' },
       img: 'assets/tool_lunchbox.png', stages: ['assets/tool_lunchbox.png'], empty: 'assets/tool_lunchbox.png',
-      layers: boxLayers(), w: 94, size: 12, scene: 'picnic', bites: filledSlots(),   // 먹방: 한입에 칸 하나씩
-      sub: boxItems().map(f => f.name).join(' · '),
+      layers, w: 94, size: 6 + total * .4, scene: 'picnic', bites: layers.length,   // 먹방: 한입에 칸 하나씩
+      sub: c.ds.filter(Boolean).map(f => `${name(f.id)}${'●'.repeat(f.n)}`).join(' · '),
     });
   }
 
