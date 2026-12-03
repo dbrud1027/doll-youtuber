@@ -3471,7 +3471,7 @@
               { x: 29.5, y: 56, w: 35, h: 23 }, { x: 71.5, y: 56, w: 37, h: 23 }],                             // (아래 큰 2칸)
       chat: ['나도 저 급식 먹고 싶다', '급식 배식 장인 등장', '칸칸이 꽉꽉!'] },
     // 도시락: 잔디밭 소풍 먹방
-    dosirak: { img: 'assets/tool_lunchbox.png', box: { l: 12, t: 44, s: 76 }, fit: .97, scene: 'picnic',
+    dosirak: { img: 'assets/tool_lunchbox.png', box: { l: 12, t: 44, s: 76 }, fit: .97, tapEat: true, scene: 'picnic',
       slots: [{ x: 25, y: 32, w: 24, h: 14 }, { x: 50.5, y: 32, w: 24, h: 14 }, { x: 76, y: 32, w: 24, h: 14 },   // 도시락통 그림에서 잰 칸
               { x: 25, y: 51, w: 24, h: 18 }, { x: 50.5, y: 51, w: 24, h: 18 }, { x: 76, y: 51, w: 24, h: 18 }],
       chat: ['도시락 싸서 소풍 가고 싶다', '칸칸이 꽉꽉!'] },
@@ -3548,8 +3548,8 @@
     showDone({
       food, img: cfg.img, stages: [cfg.img], empty: cfg.img,
       layers, w: 94, size: 6 + total * .4, scene: cfg.scene,
-      ...(cfg.tapEat ? { bites: total, tapEat: true, keepEmpty: true }     // 급식: 터치한 칸을 담은 횟수만큼 먹고, 다 먹으면 빈 식판은 그대로
-                     : { bites: layers.length }),                          // 도시락: 한입에 칸 하나씩
+      ...(cfg.tapEat ? { bites: total, tapEat: true, keepEmpty: true }     // 급식·도시락: 터치한 칸을 담은 횟수만큼 먹고, 다 먹으면 빈 그릇은 그대로
+                     : { bites: layers.length }),                          // (tapEat 없으면 한입에 칸 하나씩)
       sub: c.ds.filter(Boolean).map(f => `${stName(f.id)}${'●'.repeat(f.n)}`).join(' · '),
     });
   }
