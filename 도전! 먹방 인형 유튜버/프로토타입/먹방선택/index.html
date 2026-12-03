@@ -1988,7 +1988,7 @@
     b.className = 'dish';
     Object.assign(b.style, { width: w + 'cqw', height: w + 'cqw', left: (50 - w / 2) + 'cqw', top: (BIG_BASE - w * .92) + 'cqw', zIndex: 10 });
     b.innerHTML = `<img src="${p.imgs[0]}" alt="${p.food.name}">` + topOverlayHTML(p.overlays, 'dish-ov') + layersHTML(p.layers, 'dish-ly') + `<span class="pips">${'<i></i>'.repeat(p.left)}</span>`;
-    b.addEventListener('pointerdown', e => { e.preventDefault(); bite(p); });
+    b.addEventListener('pointerdown', e => { e.preventDefault(); if (p.tapEat) biteSlot(p, e); else bite(p); });
     $('foods').appendChild(b);
     p.el = b;
     b.animate([
@@ -2050,7 +2050,20 @@
     p.el.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 120, fill: 'forwards' });
   }
 
-  function bite(p) {
+  // 급식: 터치한 칸(음식이 남은 칸)을 골라 한입. 빈 칸이나 식판 테두리를 누르면 아무 일 없음
+  function biteSlot(p, e) {
+    if (finished || p.left <= 0) return;
+    let best = null, bd = 1e9;
+    p.el.querySelectorAll('.dish-ly[data-n]').forEach(o => {
+      if (+o.dataset.n <= 0) return;
+      const r = o.getBoundingClientRect(), pad = r.width * .08;
+      if (e.clientX < r.left - pad || e.clientX > r.right + pad || e.clientY < r.top - pad || e.clientY > r.bottom + pad) return;
+      const d = Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2));
+      if (d < bd) { bd = d; best = o; }
+    });
+    if (best) bite(p, best);
+  }
+  function bite(p, slot) {
     if (finished || p.left <= 0) return;
     p.left--;
     const b = p.el;
@@ -2065,7 +2078,14 @@
     let biteImg = img;
     const lys = [...b.querySelectorAll('.dish-ly:not(.ly-base)')], bases = b.querySelectorAll('.dish-ly.ly-base');
     const groups = [...new Set(lys.map(o => o.dataset.g).filter(g => g != null))];
-    if (groups.length) {
+    if (slot) {
+      // 터치한 칸만: 담은 횟수만큼 먹어야 비워짐 (한입마다 3→2→1단계 그림으로 줄고, 마지막 한입에 사라짐)
+      const n = +slot.dataset.n - 1;
+      slot.dataset.n = n;
+      biteImg = slot;
+      if (n > 0) { slot.src = `assets/${slot.dataset.id}_${n}.png`; slot.animate([{ scale: '.9' }, { scale: '1' }], { duration: 220, easing: 'ease-out' }); }
+      else { slot.style.opacity = '0'; slot.style.scale = '.5'; }
+    } else if (groups.length) {
       // 칸(식판·도시락)이 있는 요리: 한입에 칸 하나씩, 앞 칸부터 그 칸에 담긴 음식이 한꺼번에 사라짐
       const eaten = groups.length - Math.ceil(groups.length * p.left / p.imgs.length);
       lys.forEach(o => { if (groups.indexOf(o.dataset.g) < eaten && o.style.opacity !== '0') { if (biteImg === img) biteImg = o; o.style.opacity = '0'; o.style.scale = '.5'; } });
@@ -2107,7 +2127,7 @@
     if (Math.random() < .5) spawnHeart('mHearts');
 
     if (p.left === 0) {
-      setTimeout(() => stackEmpty(p), 120);
+      if (!p.keepEmpty) setTimeout(() => stackEmpty(p), 120);   // 급식: 다 먹은 빈 식판은 테이블에 그대로
       eatenCount++;
       updateLeft();
       if (Math.random() < .7) pushChat(pick(foodChats(p.food)), { target: mChat });
@@ -3392,7 +3412,7 @@
     (L.rot ? `rotate:${L.rot}deg;` : '') + (L.filter ? `filter:${L.filter};` : '') + (L.op != null ? `opacity:${L.op};` : '');
   function layersHTML(list, cls) {
     return (list || []).map(L => L.src
-      ? `<img class="${cls}${L.base ? ' ly-base' : ''}"${L.g != null ? ` data-g="${L.g}"` : ''} src="${L.src}" alt="" style="${lyStyle(L)}${L.css || ''}">`
+      ? `<img class="${cls}${L.base ? ' ly-base' : ''}"${L.g != null ? ` data-g="${L.g}"` : ''}${L.n != null ? ` data-n="${L.n}" data-id="${L.id}"` : ''} src="${L.src}" alt="" style="${lyStyle(L)}${L.css || ''}">`
       : `<div class="${cls}${L.base ? ' ly-base' : ''}" style="${lyStyle(L)}${L.css || ''}"></div>`).join('');
   }
   // 펑! 먼지 (x·y: cqw)
@@ -3446,7 +3466,7 @@
   const ST_MAX = 3;
   const STACK = {
     // 급식: 솜이가 내민 식판에 배식대 반찬통에서 끌어다 담기 → 급식실 먹방
-    school: { img: 'assets/tool_tray.png', box: { l: 12, t: 44, s: 76 }, fit: 1.04, holder: true, scene: 'school',
+    school: { img: 'assets/tool_tray.png', box: { l: 12, t: 44, s: 76 }, fit: 1.04, holder: true, tapEat: true, scene: 'school',
       slots: [{ x: 25, y: 34, w: 22, h: 14 }, { x: 50, y: 34, w: 21, h: 14 }, { x: 75, y: 34, w: 22, h: 14 },   // 식판 그림에서 잰 칸 (위 작은 3칸)
               { x: 29.5, y: 56, w: 35, h: 23 }, { x: 71.5, y: 56, w: 37, h: 23 }],                             // (아래 큰 2칸)
       chat: ['나도 저 급식 먹고 싶다', '급식 배식 장인 등장', '칸칸이 꽉꽉!'] },
@@ -3519,14 +3539,17 @@
   }
   function stFinish() {
     const c = cook, cfg = c.cfg, sec = c.secretsHit[c.secretsHit.length - 1];
-    const layers = c.ds.map((f, i) => f && { src: `assets/${f.id}_${f.n}.png`, ...stGeom(i), z: 2 + Math.round(cfg.slots[i].y), g: i }).filter(Boolean);
+    // n·id: 칸마다 담은 횟수 → 급식 먹방에서 터치한 칸을 그 횟수만큼 먹음 (3→2→1단계 그림으로 줄어듦)
+    const layers = c.ds.map((f, i) => f && { src: `assets/${f.id}_${f.n}.png`, ...stGeom(i), z: 2 + Math.round(cfg.slots[i].y), g: i, n: f.n, id: f.id }).filter(Boolean);
     const total = c.ds.reduce((a, f) => a + (f ? f.n : 0), 0), full = total >= cfg.slots.length * 2.5;
     const food = c.dish === 'school'
       ? { id: 'school', name: sec ? `${sec.name} 급식` : full ? '꽉 찬 급식' : '솜이표 급식', emo: 'school', spicy: c.ds.some(f => f && (/kimchi|tteok/.test(f.id) || (f.sec && f.sec.spicy))) }
       : { id: 'dosirak', name: sec ? `${sec.name} 도시락` : full ? '꽉꽉 소풍 도시락' : '솜이표 소풍 도시락', emo: 'dosirak' };
     showDone({
       food, img: cfg.img, stages: [cfg.img], empty: cfg.img,
-      layers, w: 94, size: 6 + total * .4, scene: cfg.scene, bites: layers.length,   // 먹방: 한입에 칸 하나씩
+      layers, w: 94, size: 6 + total * .4, scene: cfg.scene,
+      ...(cfg.tapEat ? { bites: total, tapEat: true, keepEmpty: true }     // 급식: 터치한 칸을 담은 횟수만큼 먹고, 다 먹으면 빈 식판은 그대로
+                     : { bites: layers.length }),                          // 도시락: 한입에 칸 하나씩
       sub: c.ds.filter(Boolean).map(f => `${stName(f.id)}${'●'.repeat(f.n)}`).join(' · '),
     });
   }
@@ -4301,7 +4324,7 @@
     const imgs = Array.from({ length: T }, (_, i) => r.stages[Math.min(r.stages.length - 1, Math.floor(i * r.stages.length / T))]);
     mode = 'cook';
     ordered = [{ food: r.food, qty: 1 }];
-    cookPlate = { food: r.food, qty: 1, unwrap: false, imgs, empty: r.empty, w: r.w, overlays: r.overlays, layers: r.layers, scene: r.scene };
+    cookPlate = { food: r.food, qty: 1, unwrap: false, imgs, empty: r.empty, w: r.w, overlays: r.overlays, layers: r.layers, scene: r.scene, tapEat: r.tapEat, keepEmpty: r.keepEmpty };
     $('kDone').hidden = true;
     transition(startMukbang);
   });
