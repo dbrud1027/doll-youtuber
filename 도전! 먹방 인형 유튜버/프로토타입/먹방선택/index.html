@@ -254,6 +254,12 @@
   .k-tb-item.locked { cursor: default; }
   .k-tb-item.locked span { color: #b8939a; }
   .k-tb-item.pop { animation: goodsPop .5s ease-out; }
+  /* 급식: 급식실 배식대 (배경에 스테인리스 배식대, 반찬통이 칸칸이) + 라이브 화면 대신 식판 든 솜이 */
+  #cook.canteen { background-image: url('assets/cook_bg_school.jpg'); }
+  #cook.canteen #kCam { display: none; }
+  #cook.canteen .k-table-in { background: none; }
+  .k-tb-item.pan { width: 29cqw; }
+  .k-tb-item.pan img { width: 29cqw; height: 19.3cqw; }
   .k-ghost { position: absolute; z-index: 50; pointer-events: none; object-fit: contain; transform: translate(-50%, -50%) scale(1.1) rotate(-8deg); filter: drop-shadow(0 2cqw 1.6cqw rgba(0,0,0,.25)); }
   .k-stage .obj.k-hot > img { filter: drop-shadow(0 0 1.6cqw #ff9a52) drop-shadow(0 0 1.6cqw #ffd27a); }
   .k-pour { position: absolute; z-index: 36; pointer-events: none; object-fit: contain; transform-origin: 22% 78%; }
@@ -2455,7 +2461,7 @@
     school: ['급식 담기'], dosirak: ['도시락 채우기'], tanghulu: ['과일 꽂기', '설탕 붓기', '물 붓기', '시럽 끓이기', '코팅하기'],
     sushi: ['밥 퍼담기', '단촛물', '버무리기', '둥글게 말기', '토핑 올리기'], pizza: ['재료 넣기', '반죽하기', '밀대', '소스', '토핑', '굽기'],
     jelly: ['파우더', '물 붓기', '섞기', '틀에 붓기', '속재료', '토핑', '굳히기'] };
-  const COOK_START = { malatang: () => malaPick(), chicken: () => chkFlour(), school: () => schoolPick(), dosirak: () => dosiPick(),
+  const COOK_START = { malatang: () => malaPick(), chicken: () => chkFlour(), school: () => stackPick(), dosirak: () => stackPick(),
     tanghulu: () => thSkewer(), sushi: () => suRice(), pizza: () => pzMix(), jelly: () => jlPowder() };
   const RAW_F = 'saturate(.35) sepia(.4) hue-rotate(-35deg) brightness(1.22)';   // 튀기기 전 생닭 색
   const BATTER_F = 'grayscale(1) contrast(.5) brightness(1.75) sepia(.12)';     // 튀김옷 입힌 색 (뽀얗게)
@@ -2487,7 +2493,7 @@
   }
   const kGuide = t => { $('kGuide').textContent = t; };
   const kChat = t => pushChat(t, { target: $('kChat') });
-  const kCam = (s, t) => faceCam(s, t, $('kCam'));
+  const kCam = (s, t) => (cook && cook.somi && cook.somi.isConnected ? somiReact(t) : faceCam(s, t, $('kCam')));
   function toastIn(id, msg) { const t = $(id); t.textContent = msg; t.classList.remove('show'); void t.offsetWidth; t.classList.add('show'); }
   const kToast = msg => toastIn('kToast', msg);
   function kNext(label, enabled, fn) { const b = $('kNext'); b.hidden = !label; b.textContent = label || ''; b.disabled = !enabled; b.onclick = fn || null; }
@@ -2597,6 +2603,7 @@
     const hasBook = !!SECRET_BY[dish];                  // 시크릿 레시피가 있는 요리만 레시피북
     $('kBook').hidden = !hasBook; $('kBookPop').hidden = true; updateBook();
     $('cook').classList.toggle('has-book', hasBook);
+    $('cook').classList.toggle('canteen', dish === 'school');   // 급식: 급식실 배식대 배경 + 반찬통, 라이브 화면 대신 식판 든 솜이
     COOK_START[dish]();
     const uk = unlockKey(dish);
     if (justAte && cookUnlocked[uk] < COOK_ITEMS[uk].items.length) setTimeout(() => revealUnlock(uk), 450);
@@ -2644,18 +2651,20 @@
       bindTableScroll(wrap);
     }
     // 2줄 배치: 짝수 번째는 뒷줄, 홀수 번째는 앞줄(반 칸 어긋나게)
-    const inner = wrap.firstElementChild, keep = wrap.scrollLeft, GAP = 24;
+    const pans = c.dish === 'school';      // 급식: 배식대에 반찬통이 칸칸이 (2줄, 가지런히)
+    const inner = wrap.firstElementChild, keep = wrap.scrollLeft, GAP = pans ? 31 : 24;
     const cols = Math.ceil(info.items.length / 2);
     inner.innerHTML = '';
-    inner.style.width = Math.max(100, 6 + cols * GAP + GAP / 2 + 4) + 'cqw';
+    inner.style.width = Math.max(100, pans ? 5 + cols * GAP : 6 + cols * GAP + GAP / 2 + 4) + 'cqw';
     info.items.forEach((it, i) => {
       const open = i < cookUnlocked[key];
       const d = document.createElement('div');
       const row = i % 2, col = Math.floor(i / 2);
-      d.className = 'k-tb-item' + (open ? '' : ' locked') + (it.id === popId ? ' pop' : '');
-      Object.assign(d.style, { left: (6 + col * GAP + row * GAP / 2) + 'cqw', bottom: row ? '8cqw' : '30cqw', zIndex: row + 1 });
-      d.innerHTML = open ? `<img src="${itemImg(it)}" alt="" style="filter:${it.filter || 'none'}"><span>${it.name}</span>`
-                         : '<img src="assets/cook_lid.png" alt=""><span>🔒 ???</span>';
+      d.className = 'k-tb-item' + (pans ? ' pan' : '') + (open ? '' : ' locked') + (it.id === popId ? ' pop' : '');
+      Object.assign(d.style, pans ? { left: (4 + col * GAP) + 'cqw', bottom: row ? '3cqw' : '28cqw', zIndex: row + 1 }
+                                  : { left: (6 + col * GAP + row * GAP / 2) + 'cqw', bottom: row ? '8cqw' : '30cqw', zIndex: row + 1 });
+      d.innerHTML = open ? `<img src="${pans ? `assets/pan_${it.id}.png` : itemImg(it)}" alt="" style="filter:${it.filter || 'none'}"><span>${it.name}</span>`
+                         : `<img src="assets/${pans ? 'tool_pan_lid' : 'cook_lid'}.png" alt=""><span>🔒 ???</span>`;
       if (open) kDrag(d, itemImg(it), () => c.dropTarget, ev => c.onDropItem(it, ev), { size: 20, filter: it.filter });   // ev: 놓은 자리 (칸 고르기용)
       else d.addEventListener('click', () => kToast('먹방을 끝낼 때마다 새 재료가 열려요!'));
       inner.appendChild(d);
@@ -3432,162 +3441,93 @@
   }
 
   // ---------- 칸에 담는 요리 (급식 식판 · 도시락) ----------
-  // c.fill[i] = i번 칸에 담긴 음식 목록. 칸마다 담을 수 있는 개수(cap)가 있고, 여러 개면 칸 안에서 반반·3등분으로 나란히 담김
-  const slotCap = i => cook.cfg.slots[i].cap || 1;
-  const filledSlots = () => cook.fill.filter(L => L.length).length;
-  const boxItems = () => cook.fill.flat();
-  function boxPick(cfg) {
-    const c = cook;
-    resetStage(0);
-    Object.assign(c, { fill: cfg.slots.map(() => []), secretsHit: [], pending: 0, cfg });
-    const B = cfg.box;
-    c.cont = kObj(cfg.img, B.l, B.t, B.s);
-    c.contIn = kAdd('', { left: B.l + 'cqw', top: B.t + 'cqw', width: B.s + 'cqw', height: B.s + 'cqw', isolation: 'isolate' }, 'k-in');
-    c.dropTarget = c.cont;
-    c.onDropItem = (it, ev) => {
-      const i = nearestSlot(cfg.slots, c.cont, ev, k => c.fill[k].length < slotCap(k));   // 놓은 자리에서 가장 가까운, 자리가 남은 칸
-      if (i < 0) { kToast('칸이 꽉 찼어요!'); return; }
-      const f = { id: it.id, src: it.img, name: it.name };
-      c.fill[i].push(f); layoutSlot(i, f);
-      squashObj(c.cont, c.contIn);
-      kCam('excited', pick(['쏙!', '맛있겠다!', `${it.name}!`]));
-      if (Math.random() < .45) kChat(pick([`${it.name} 좋아요!`, '구성 미쳤다', cfg.chat]));
-      if (!boxSecret(cfg.dish, i)) cfg.after();
-    };
-    renderTable();
-  }
-  // 칸 안 음식들을 칸 너비를 나눠 나란히 배치 (1개 = 칸 가득, 2개 = 반반, 3개 = 3등분). 칸보다 키가 크면 위로 올려 아래 테두리에 맞춤
-  function layoutSlot(i, fresh) {
-    const c = cook, s = c.cfg.slots[i], L = c.fill[i], n = L.length, sw = s.w / Math.max(1, n);
-    L.forEach((f, k) => {
-      f.w = Math.min(sw * (n > 1 ? 1.25 : 1.12), s.h * 1.3) * (f.special && n === 1 ? 1.08 : 1);   // 나눠 담을 땐 옆 음식과 살짝 겹치게 (칸이 꽉 차 보이게)
-      f.x = s.x - s.w / 2 + sw * (k + .5);
-      f.y = s.y - Math.max(0, f.w - s.h) * .4;
-      if (!f.el) { f.el = document.createElement('img'); f.el.src = f.src; f.el.alt = f.name; c.contIn.appendChild(f.el); }
-      Object.assign(f.el.style, { left: f.x + '%', top: f.y + '%', width: f.w + '%', height: f.w + '%', zIndex: Math.round(s.y) * 4 + k,
-        transition: f === fresh ? 'none' : 'left .25s, top .25s, width .25s, height .25s' });
-      if (f === fresh) f.el.animate([{ transform: 'translate(-50%,-150%) scale(.6)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 280, easing: 'cubic-bezier(.3,1.5,.5,1)' });
-    });
-  }
-  // 시크릿: cfg.slotSecret이면 "같은 칸"에 두 재료가 함께 담길 때(급식), 아니면 그릇 어디든 함께 담길 때(도시락) 펑! → 두 음식이 시크릿 메뉴 하나로
-  function boxSecret(dish, slot) {
-    const c = cook;
-    const pool = (c.cfg.slotSecret ? [slot] : c.fill.map((_, i) => i))
-      .flatMap(i => c.fill[i].map(f => ({ f, i }))).filter(o => !o.f.special && !o.f.merging);   // 이미 합쳐지는 중인 재료는 제외
-    const sec = (SECRET_BY[dish] || []).find(s => s.ids.every(id => pool.some(o => o.f.id === id)));
-    if (!sec) return false;
-    const used = sec.ids.map(id => pool.find(o => o.f.id === id));
-    used.forEach(o => { o.f.merging = true; });      // 펑! 하는 동안에도 다른 칸에는 계속 담을 수 있음
-    c.pending++;
-    const a = used[0].i;
-    setTimeout(() => {
-      const r = c.cont.getBoundingClientRect(), st = $('stage').getBoundingClientRect(), cq = st.width / 100, s = c.cfg.slots[a];
-      kPuff((r.left - st.left) / cq + c.cfg.box.s * s.x / 100, (r.top - st.top) / cq + c.cfg.box.s * s.y / 100);
-      kPop('펑!!', 50, c.cfg.box.t + 10, '#ff5c86');
-      kShake(c.cont, c.contIn);
-      const at = Math.max(0, c.fill[a].indexOf(used[0].f));
-      used.forEach(o => { o.f.el.remove(); c.fill[o.i] = c.fill[o.i].filter(f => f !== o.f); });
-      const sp = { id: sec.id, src: `assets/${sec.id}.png`, name: sec.name, special: true };
-      c.fill[a].splice(Math.min(at, c.fill[a].length), 0, sp);      // 합쳐진 자리에 시크릿 메뉴
-      [...new Set(used.map(o => o.i))].forEach(k => layoutSlot(k, k === a ? sp : null));
-      c.secretsHit.push(sec);
-      secretBanner(dish, sec);
-      c.pending--;
-      if (!boxSecret(dish, a)) c.cfg.after();       // 변신 중에 담긴 재료로 또 조합이 되면 이어서 펑
-    }, 420);
-    return true;
-  }
-  // 완성·먹방용 층: g = 칸 번호 → 먹방에서 한입에 칸 하나씩 먹음
-  function boxLayers() {
-    const c = cook;
-    return c.fill.flatMap((L, i) => L.map((f, k) => ({ src: f.src, x: f.x, y: f.y, w: f.w, z: 2 + Math.round(c.cfg.slots[i].y) * 4 + k, g: i })));
-  }
-
-  // ===== 급식: 식판 아무 칸에나 담기 (작은 칸 2개·큰 칸 3개까지, 칸 안에서 나눠 담김) → 급식실 먹방 =====
-  // 시크릿은 같은 칸에 두 음식을 함께 담았을 때 (예: 한 칸에 밥+카레 = 카레라이스)
-  const TRAY_SLOTS = [{ x: 26, y: 34, w: 20, h: 14, cap: 2 }, { x: 50, y: 34, w: 20, h: 14, cap: 2 }, { x: 75, y: 34, w: 20, h: 14, cap: 2 },   // 식판 그림에서 잰 칸 (위 작은 3칸)
-                      { x: 28, y: 55, w: 36, h: 22, cap: 3 }, { x: 72, y: 55, w: 36, h: 22, cap: 3 }];                                            // (아래 큰 2칸)
-  function schoolPick() {
-    boxPick({ dish: 'school', img: 'assets/tool_tray.png', box: { l: 12, t: 44, s: 76 }, slots: TRAY_SLOTS, slotSecret: true, chat: '나도 저 급식 먹고 싶다',
-      after: () => kNext('다 담았어 ▶', boxItems().length > 0, finishSchool) });
-    kNext('다 담았어 ▶', false, finishSchool);
-  }
-  function finishSchool() {
-    const c = cook, items = boxItems(), sec = c.secretsHit[c.secretsHit.length - 1];
-    showDone({
-      food: { id: 'school', name: sec ? `${sec.name} 급식` : items.length >= 8 ? '꽉 찬 급식' : '솜이표 급식', emo: 'school', spicy: items.some(f => /kimchi|tteok/.test(f.id)) },
-      img: 'assets/tool_tray.png', stages: ['assets/tool_tray.png'], empty: 'assets/tool_tray.png',
-      layers: boxLayers(), w: 94, size: 4 + items.length * .8, scene: 'school', bites: filledSlots(),   // 먹방: 한입에 칸 하나씩
-      sub: c.fill.filter(L => L.length).map(L => L.map(f => f.name).join('+')).join(' · '),
-    });
-  }
-
-  // ===== 도시락: 칸을 가득 채우면 완성 → 잔디밭 소풍 먹방 =====
-  const BOX_SLOTS = [{ x: 25, y: 32, w: 24, h: 14 }, { x: 50.5, y: 32, w: 24, h: 14 }, { x: 76, y: 32, w: 24, h: 14 },   // 도시락통 그림에서 잰 칸
-                     { x: 25, y: 51, w: 24, h: 18 }, { x: 50.5, y: 51, w: 24, h: 18 }, { x: 76, y: 51, w: 24, h: 18 }];
   // 칸 하나 = 음식 한 종류. 같은 음식을 놓을 때마다 양이 1→2→3단계로 늘어남 (그림: <id>_<단계>.png, 칸 모양 3:2)
   // 다른 음식은 못 놓음. 단, A+B=C 시크릿 조합이면 A 칸에 B를 놓을 수 있고 → 그 양 그대로 C로 변신. C 칸에 A·B를 놓으면 C가 늘어남
-  const DS_MAX = 3, DS_BOX = { l: 12, t: 44, s: 76 };
-  function dosiPick() {
-    const c = cook;
+  const ST_MAX = 3;
+  const STACK = {
+    // 급식: 솜이가 내민 식판에 배식대 반찬통에서 끌어다 담기 → 급식실 먹방
+    school: { img: 'assets/tool_tray.png', box: { l: 12, t: 44, s: 76 }, fit: 1.04, holder: true, scene: 'school',
+      slots: [{ x: 25, y: 34, w: 22, h: 14 }, { x: 50, y: 34, w: 21, h: 14 }, { x: 75, y: 34, w: 22, h: 14 },   // 식판 그림에서 잰 칸 (위 작은 3칸)
+              { x: 29.5, y: 56, w: 35, h: 23 }, { x: 71.5, y: 56, w: 37, h: 23 }],                             // (아래 큰 2칸)
+      chat: ['나도 저 급식 먹고 싶다', '급식 배식 장인 등장', '칸칸이 꽉꽉!'] },
+    // 도시락: 잔디밭 소풍 먹방
+    dosirak: { img: 'assets/tool_lunchbox.png', box: { l: 12, t: 44, s: 76 }, fit: .97, scene: 'picnic',
+      slots: [{ x: 25, y: 32, w: 24, h: 14 }, { x: 50.5, y: 32, w: 24, h: 14 }, { x: 76, y: 32, w: 24, h: 14 },   // 도시락통 그림에서 잰 칸
+              { x: 25, y: 51, w: 24, h: 18 }, { x: 50.5, y: 51, w: 24, h: 18 }, { x: 76, y: 51, w: 24, h: 18 }],
+      chat: ['도시락 싸서 소풍 가고 싶다', '칸칸이 꽉꽉!'] },
+  };
+  // 솜이가 식판을 든 그림: 식판(tool_tray)과 겹치도록 맞춘 자리. 앞발(_front)은 음식보다 앞에
+  const SOMI_TRAY = { l: 13.2, t: -0.6, w: 74.2, h: 111.4 };
+  const stName = id => (itemAny(cook.dish, id) || (SECRET_BY[cook.dish] || []).find(s => s.id === id) || {}).name;
+  function stackPick() {
+    const c = cook, cfg = STACK[c.dish], B = cfg.box;
     resetStage(0);
-    Object.assign(c, { ds: BOX_SLOTS.map(() => null), secretsHit: [] });
-    c.cont = kObj('assets/tool_lunchbox.png', DS_BOX.l, DS_BOX.t, DS_BOX.s);
-    c.contIn = kAdd('', { left: DS_BOX.l + 'cqw', top: DS_BOX.t + 'cqw', width: DS_BOX.s + 'cqw', height: DS_BOX.s + 'cqw', isolation: 'isolate' }, 'k-in');
-    c.badge = kAdd(`0/${BOX_SLOTS.length}칸`, { left: '50cqw', top: '104cqw' }, 'k-badge');
+    Object.assign(c, { cfg, ds: cfg.slots.map(() => null), secretsHit: [] });
+    const S = SOMI_TRAY;
+    if (cfg.holder) c.somi = kObj('assets/somi_tray.png', S.l, S.t, S.w, S.h);
+    c.cont = kObj(cfg.img, B.l, B.t, B.s);
+    c.contIn = kAdd('', { left: B.l + 'cqw', top: B.t + 'cqw', width: B.s + 'cqw', height: B.s + 'cqw', isolation: 'isolate' }, 'k-in');
+    if (cfg.holder) c.paws = kObj('assets/somi_tray_front.png', S.l, S.t, S.w, S.h);
+    c.badge = kAdd(`0/${cfg.slots.length}칸`, { left: '50cqw', top: '104cqw' }, 'k-badge');
     c.dropTarget = c.cont;
-    c.onDropItem = (it, ev) => dsDrop(it, nearestSlot(BOX_SLOTS, c.cont, ev, () => true));   // 손가락을 놓은 그 칸
+    c.onDropItem = (it, ev) => stDrop(it, nearestSlot(cfg.slots, c.cont, ev, () => true));   // 손가락을 놓은 그 칸
     renderTable();
-    kNext('완성 ▶', false, finishDosirak);
+    kNext('완성 ▶', false, stFinish);
   }
-  function dsDrop(it, i) {
-    const c = cook, cur = c.ds[i];
-    const nm = id => (itemAny('dosirak', id) || (SECRET_BY.dosirak || []).find(s => s.id === id) || {}).name;
-    if (!cur) { c.ds[i] = { id: it.id, n: 1 }; dsDraw(i, 'add'); }
+  const stGroup = () => [cook.somi, cook.cont, cook.contIn, cook.paws].filter(Boolean);   // 솜이·식판·음식·앞발은 한 몸으로 움직임
+  function stDrop(it, i) {
+    const c = cook, cfg = c.cfg, cur = c.ds[i];
+    if (!cur) { c.ds[i] = { id: it.id, n: 1 }; stDraw(i, 'add'); }
     else if (cur.id === it.id || (cur.sec && cur.sec.ids.includes(it.id))) {         // 같은 음식(또는 시크릿 C의 재료) → 양 늘리기
-      if (cur.n >= DS_MAX) { kToast('이 칸은 꽉 찼어요!'); return; }
-      cur.n++; dsDraw(i, 'add');
+      if (cur.n >= ST_MAX) { kToast('이 칸은 꽉 찼어요!'); return; }
+      cur.n++; stDraw(i, 'add');
     } else {
-      const sec = !cur.sec && (SECRET_BY.dosirak || []).find(s => s.ids.includes(cur.id) && s.ids.includes(it.id) && cur.id !== it.id);
-      if (!sec) { kToast(`${nm(cur.id)} 칸에는 ${nm(cur.id)}만 담을 수 있어요!`); kShake(c.ds[i].el); return; }
+      const sec = !cur.sec && (SECRET_BY[c.dish] || []).find(s => s.ids.includes(cur.id) && s.ids.includes(it.id) && cur.id !== it.id);
+      if (!sec) { kToast(`${stName(cur.id)} 칸에는 ${stName(cur.id)}만 담을 수 있어요!`); kShake(c.ds[i].el); return; }
       c.ds[i] = { id: sec.id, n: cur.n, sec, el: cur.el };                             // 쌓였던 양 그대로 C로 변신
-      const r = c.cont.getBoundingClientRect(), st = $('stage').getBoundingClientRect(), cq = st.width / 100, s = BOX_SLOTS[i];
-      kPuff((r.left - st.left) / cq + DS_BOX.s * s.x / 100, (r.top - st.top) / cq + DS_BOX.s * s.y / 100);
-      kPop('펑!!', 50, DS_BOX.t + 10, '#ff5c86');
-      kShake(c.cont, c.contIn);
-      dsDraw(i, 'secret');
-      c.secretsHit.push(sec); secretBanner('dosirak', sec);
+      const r = c.cont.getBoundingClientRect(), st = $('stage').getBoundingClientRect(), cq = st.width / 100, s = cfg.slots[i];
+      kPuff((r.left - st.left) / cq + cfg.box.s * s.x / 100, (r.top - st.top) / cq + cfg.box.s * s.y / 100);
+      kPop('펑!!', 50, cfg.box.t + 10, '#ff5c86');
+      kShake(...stGroup());
+      stDraw(i, 'secret');
+      c.secretsHit.push(sec); secretBanner(c.dish, sec);
     }
     squashObj(c.cont, c.contIn);
     kCam('excited', pick(['쏙!', '듬뿍!', `${it.name}!`]));
-    if (Math.random() < .4) kChat(pick([`${it.name} 좋아요!`, '도시락 싸서 소풍 가고 싶다', '칸칸이 꽉꽉!']));
+    if (Math.random() < .4) kChat(pick([`${it.name} 좋아요!`, ...cfg.chat]));
     const n = c.ds.filter(Boolean).length;
-    c.badge.textContent = `${n}/${BOX_SLOTS.length}칸`;
-    kNext('완성 ▶', n > 0, finishDosirak);
+    c.badge.textContent = `${n}/${cfg.slots.length}칸`;
+    kNext('완성 ▶', n > 0, stFinish);
   }
   // 칸 모양(3:2) 그림을 칸 너비에 맞추고, 아래 테두리에 맞춰 놓음 (양이 많으면 위로 봉긋)
-  function dsGeom(i) {
-    const s = BOX_SLOTS[i], w = s.w * .97, h = w / 1.5;          // 3단계(가득)가 칸 벽을 넘지 않는 너비
+  function stGeom(i) {
+    const s = cook.cfg.slots[i], w = s.w * cook.cfg.fit, h = w / 1.5;
     return { x: s.x, y: s.y + s.h / 2 - h / 2 - .3, w, h };
   }
-  function dsDraw(i, how) {
-    const c = cook, f = c.ds[i], g = dsGeom(i);
+  function stDraw(i, how) {
+    const c = cook, f = c.ds[i], g = stGeom(i);
     if (!f.el) { f.el = document.createElement('img'); c.contIn.appendChild(f.el); }
     f.el.src = `assets/${f.id}_${f.n}.png`;
-    Object.assign(f.el.style, { left: g.x + '%', top: g.y + '%', width: g.w + '%', height: g.h + '%', zIndex: Math.round(BOX_SLOTS[i].y), objectFit: 'contain' });
+    Object.assign(f.el.style, { left: g.x + '%', top: g.y + '%', width: g.w + '%', height: g.h + '%', zIndex: Math.round(c.cfg.slots[i].y), objectFit: 'contain' });
     if (how === 'secret') f.el.animate([{ transform: 'translate(-50%,-50%) scale(.3) rotate(-10deg)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.12)', opacity: 1, offset: .7 }, { transform: 'translate(-50%,-50%) scale(1)' }], { duration: 500, easing: 'ease-out' });
     else f.el.animate([{ transform: 'translate(-50%,-62%) scale(.92)', opacity: .5 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 }], { duration: 260, easing: 'cubic-bezier(.3,1.5,.5,1)' });
   }
-  function finishDosirak() {
-    const c = cook, sec = c.secretsHit[c.secretsHit.length - 1];
-    const layers = c.ds.map((f, i) => f && { src: `assets/${f.id}_${f.n}.png`, ...dsGeom(i), z: 2 + Math.round(BOX_SLOTS[i].y), g: i }).filter(Boolean);
-    const total = c.ds.reduce((a, f) => a + (f ? f.n : 0), 0);
-    const name = id => (itemAny('dosirak', id) || (SECRET_BY.dosirak || []).find(s => s.id === id) || {}).name;
+  // 솜이가 식판을 들고 있을 때는 오른쪽 위 라이브 화면 대신 솜이가 직접 통통 반응
+  function somiReact(t) {
+    stGroup().forEach(e => e.animate([{ translate: '0 0' }, { translate: '0 -1.4cqw' }, { translate: '0 0' }], { duration: 320, easing: 'ease-out' }));
+    if (t) kPop(t, 50, 20, '#ff5c86');
+  }
+  function stFinish() {
+    const c = cook, cfg = c.cfg, sec = c.secretsHit[c.secretsHit.length - 1];
+    const layers = c.ds.map((f, i) => f && { src: `assets/${f.id}_${f.n}.png`, ...stGeom(i), z: 2 + Math.round(cfg.slots[i].y), g: i }).filter(Boolean);
+    const total = c.ds.reduce((a, f) => a + (f ? f.n : 0), 0), full = total >= cfg.slots.length * 2.5;
+    const food = c.dish === 'school'
+      ? { id: 'school', name: sec ? `${sec.name} 급식` : full ? '꽉 찬 급식' : '솜이표 급식', emo: 'school', spicy: c.ds.some(f => f && (/kimchi|tteok/.test(f.id) || (f.sec && f.sec.spicy))) }
+      : { id: 'dosirak', name: sec ? `${sec.name} 도시락` : full ? '꽉꽉 소풍 도시락' : '솜이표 소풍 도시락', emo: 'dosirak' };
     showDone({
-      food: { id: 'dosirak', name: sec ? `${sec.name} 도시락` : total >= 15 ? '꽉꽉 소풍 도시락' : '솜이표 소풍 도시락', emo: 'dosirak' },
-      img: 'assets/tool_lunchbox.png', stages: ['assets/tool_lunchbox.png'], empty: 'assets/tool_lunchbox.png',
-      layers, w: 94, size: 6 + total * .4, scene: 'picnic', bites: layers.length,   // 먹방: 한입에 칸 하나씩
-      sub: c.ds.filter(Boolean).map(f => `${name(f.id)}${'●'.repeat(f.n)}`).join(' · '),
+      food, img: cfg.img, stages: [cfg.img], empty: cfg.img,
+      layers, w: 94, size: 6 + total * .4, scene: cfg.scene, bites: layers.length,   // 먹방: 한입에 칸 하나씩
+      sub: c.ds.filter(Boolean).map(f => `${stName(f.id)}${'●'.repeat(f.n)}`).join(' · '),
     });
   }
 
