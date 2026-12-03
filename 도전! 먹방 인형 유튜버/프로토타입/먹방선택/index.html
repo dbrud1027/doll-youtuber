@@ -254,6 +254,33 @@
   .k-tb-item.locked { cursor: default; }
   .k-tb-item.locked span { color: #b8939a; }
   .k-tb-item.pop { animation: goodsPop .5s ease-out; }
+  /* 요리 시작 컷씬: 배경 + 솜이 + (앞 가림막) + 효과 + 자막 */
+  .k-cut { position: absolute; inset: 0; z-index: 90; overflow: hidden; background: #fdf1e4; cursor: pointer; }
+  .k-cut[hidden] { display: none; }
+  .k-cut .cut-bg { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center top; animation: cutZoom 2.4s ease-out both; }
+  .k-cut .cut-somi { position: absolute; left: 50%; translate: -50% 0; pointer-events: none; }
+  .k-cut .cut-front { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; object-fit: cover; object-position: center bottom; pointer-events: none; }
+  .k-cut .cut-front[hidden] { display: none; }
+  .k-cut .cut-fx { position: absolute; inset: 0; pointer-events: none; }
+  .k-cut .cut-fx span { position: absolute; font-size: 7cqw; animation: cutFloat 1.2s ease-out both; }
+  .k-cut .cut-cap { position: absolute; left: 50%; top: 22cqw; white-space: nowrap; background: #fff; color: #e0702a; border: .8cqw solid #ffb37a; border-radius: 5cqw; padding: 1.6cqw 5cqw; font-size: 5.6cqw; box-shadow: 0 1cqw 0 rgba(224,112,42,.25); transform: translateX(-50%); animation: cutCap .5s .25s cubic-bezier(.3,1.6,.5,1) both; }
+  .k-cut.out { animation: cutOut .35s ease-in forwards; }
+  /* 마트에서 장 보고 집에 도착: 현관문 쪽에서 통통 걸어 들어옴 */
+  .k-cut.walk .cut-somi { bottom: 14cqw; width: 88cqw; transform-origin: 50% 100%; animation: cutWalkIn 1.1s ease-out both, cutBob .22s ease-in-out 5 alternate, cutHop .4s 1.15s ease-out; }
+  /* 급식실에서 식판 들고 두근두근: 아래에서 올라와 콩닥콩닥 + 하트 */
+  .k-cut.heart .cut-somi { bottom: 10cqw; width: 100cqw; transform-origin: 50% 100%; animation: cutRise .45s ease-out both, cutBeat .5s .5s ease-in-out 3; }
+  /* 도시락: 빈 도시락통 놓인 테이블 뒤에서 쏙 올라와 요리책 보기 */
+  .k-cut.peek .cut-somi { bottom: 50cqw; width: 92cqw; transform-origin: 50% 100%; animation: cutRise .6s ease-out both, cutRead .7s .6s ease-in-out 2 alternate; }
+  @keyframes cutZoom { from { scale: 1.08; } to { scale: 1; } }
+  @keyframes cutCap { from { transform: translateX(-50%) scale(0); } to { transform: translateX(-50%) scale(1); } }
+  @keyframes cutOut { to { opacity: 0; } }
+  @keyframes cutWalkIn { from { translate: calc(-50% + 12cqw) -86cqw; scale: .34; } to { translate: -50% 0; scale: 1; } }   /* 열린 현관문(배경 오른쪽 가운데)에서 앞으로 */
+  @keyframes cutBob { from { rotate: -4deg; } to { rotate: 4deg; } }
+  @keyframes cutHop { 0%, 100% { translate: -50% 0; } 45% { translate: -50% -5cqw; } }
+  @keyframes cutRise { from { translate: -50% 45cqw; } to { translate: -50% 0; } }
+  @keyframes cutBeat { 0%, 100% { scale: 1; } 25% { scale: 1.05 .97; } 50% { scale: .98 1.03; } }
+  @keyframes cutRead { from { rotate: -3deg; } to { rotate: 3deg; } }
+  @keyframes cutFloat { from { opacity: 0; transform: translateY(4cqw) scale(.5); } 30% { opacity: 1; transform: translateY(0) scale(1); } to { opacity: 0; transform: translateY(-14cqw) scale(1.1); } }
   /* 급식: 급식실 배식대 (배경에 스테인리스 배식대, 반찬통이 칸칸이) + 라이브 화면 대신 식판 든 솜이 */
   #cook.canteen { background-image: url('assets/cook_bg_school.jpg'); }
   #cook.canteen #kCam { display: none; }
@@ -963,6 +990,14 @@
       <div class="k-uitem"><img id="kUImg" src="" alt=""><img class="k-ulid" id="kULid" src="assets/cook_lid.png" alt=""></div>
       <b>🎉 새 재료 획득!</b>
       <span id="kUName"></span>
+    </div>
+    <!-- 요리 시작 컷씬 (약 2초, 터치하면 바로 넘어감) -->
+    <div class="k-cut" id="kCut" hidden>
+      <img class="cut-bg" id="kCutBg" src="" alt="">
+      <img class="cut-somi" id="kCutSomi" src="" alt="">
+      <img class="cut-front" id="kCutFront" src="" alt="">
+      <div class="cut-fx" id="kCutFx"></div>
+      <div class="cut-cap" id="kCutCap"></div>
     </div>
     <div class="toast" id="kToast"></div>
   </section>
@@ -2624,9 +2659,38 @@
     $('kBook').hidden = !hasBook; $('kBookPop').hidden = true; updateBook();
     $('cook').classList.toggle('has-book', hasBook);
     $('cook').classList.toggle('canteen', dish === 'school');   // 급식: 급식실 배식대 배경 + 반찬통, 라이브 화면 대신 식판 든 솜이
-    COOK_START[dish]();
-    const uk = unlockKey(dish);
-    if (justAte && cookUnlocked[uk] < COOK_ITEMS[uk].items.length) setTimeout(() => revealUnlock(uk), 450);
+    playCut(dish, name, () => {                                  // 컷씬(약 2초)이 끝나면 요리 시작
+      COOK_START[dish]();
+      const uk = unlockKey(dish);
+      if (justAte && cookUnlocked[uk] < COOK_ITEMS[uk].items.length) setTimeout(() => revealUnlock(uk), 450);
+    });
+  }
+  // 요리 시작 컷씬: 급식·도시락은 전용 장면, 나머지는 "마트에서 장 보고 집에 돌아온 솜이"
+  const CUT_MART = { kind: 'walk', bg: 'assets/cut_home.jpg', somi: 'assets/somi_groceries.png', cap: n => `${n} 재료 사 왔다~!` };
+  const CUTS = {
+    school: { kind: 'heart', bg: 'assets/bg_school.jpg', somi: 'assets/somi_tray_heart.png', fx: ['💗', '💓', '💗', '✨', '💗', '💓'], cap: () => '두근두근 급식 시간!' },
+    dosirak: { kind: 'peek', bg: 'assets/cook_bg.jpg', somi: 'assets/somi_recipe.png', front: 'assets/cut_dosi_table.png', fx: ['❓', '✨', '❔'], fxAt: [[14, 50], [80, 40], [84, 60]], cap: () => '오늘은 어떤 도시락을 쌀까?' },
+  };
+  const CUT_MS = 2000;
+  function playCut(dish, name, done) {
+    const c = CUTS[dish] || CUT_MART, el = $('kCut'), fx = $('kCutFx');
+    $('kCutBg').src = c.bg; $('kCutSomi').src = c.somi;
+    $('kCutFront').hidden = !c.front; if (c.front) $('kCutFront').src = c.front;
+    $('kCutCap').textContent = c.cap(name);
+    fx.innerHTML = (c.fx || []).map((t, i) => { const [x, y] = c.fxAt ? c.fxAt[i] : [22 + (i * 37) % 58, 62 + (i % 3) * 8];   // 효과 자리 (cqw)
+      return `<span style="left:${x}cqw;top:${y}cqw;animation-delay:${.35 + i * .22}s">${t}</span>`; }).join('');
+    el.className = 'k-cut ' + c.kind;
+    el.hidden = false;                         // 숨겨져 있다 나타나면 애니메이션이 처음부터 다시 재생됨
+    let over = false, t = 0;
+    const end = () => {
+      if (over) return;
+      over = true; clearTimeout(t); el.onclick = null;
+      el.classList.add('out');
+      setTimeout(() => { el.hidden = true; }, 350);
+      done();
+    };
+    t = setTimeout(end, CUT_MS);
+    el.onclick = end;                          // 터치하면 바로 넘어감
   }
   const K_CHATS = { malatang: ['마라탕 재료 많이 넣어요!', '분모자 넣어 주세요ㅠㅠ', '맵기 3단계 가즈아🔥', '냄비 넘치겠다ㅋㅋ', '칼질 소리 ASMR🎧'],
                     chicken: ['치킨은 사랑입니다', '튀기는 소리 미쳤다🎧', '양념 반 후라이드 반!', '바삭바삭 가즈아', '황금빛으로 튀겨 주세요!'],
