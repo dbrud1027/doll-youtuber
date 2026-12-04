@@ -407,17 +407,14 @@
   .su-in .su-pc .sp { left: -12%; top: -16%; width: 124%; height: 124%; }
   .su-in .su-pc.hit { pointer-events: auto; cursor: pointer; }
   /* 피자 */
-  .k-in > img.pz-base { left: 46%; top: 52%; width: 80%; height: 80%; transition: opacity .2s; }
-  .k-in > img.pz-ball { left: 46%; top: 50%; width: 42%; height: 42%; }
-  .pz-sauce { position: absolute; left: 46%; top: 51%; width: 60%; height: 34%; translate: -50% -50%; border-radius: 50%; background: radial-gradient(ellipse, #e8452c 55%, #c92a16 85%, rgba(201,42,22,0) 100%); }
-  .k-in > img.pz-top { transform: none; translate: -50% -50%; filter: drop-shadow(0 .3cqw .3cqw rgba(0,0,0,.18)); }
-  .pz-mini { position: absolute; left: 50%; top: 50%; width: 125%; aspect-ratio: 1; translate: -46% -52%; }
-  .pz-mini > img, .pz-mini > .pz-sauce { position: absolute; }
-  .pz-mini > img.pz-base { left: 46%; top: 52%; width: 80%; height: 80%; translate: -50% -50%; }
-  .pz-mini > img.pz-top { translate: -50% -50%; }
-  .k-pin { position: absolute; translate: -50% -50%; touch-action: none; }
-  .k-pin img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; }
-  /* 젤리 */
+  .pz-ly, .k-in > img.pz-ly { position: absolute; transform: none; translate: -50% -50%; object-fit: contain; pointer-events: none; transition: opacity .25s; }
+  .k-in > img.pz-top, .pz-mini > img.pz-top { transform: none; translate: -50% -50%; filter: drop-shadow(0 .3cqw .3cqw rgba(0,0,0,.18)); }
+  .pz-mini { position: absolute; }
+  .pz-hand { position: absolute; pointer-events: none; translate: -30% -80%; }   /* 손가락 = 그림의 (30%, 80%) 자리 (주걱 날·숟가락 머리 근처) */
+  .pz-hand img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1cqw .8cqw rgba(0,0,0,.22)); }
+  .pz-mini > .pz-ly { filter: drop-shadow(0 .2cqw .2cqw rgba(0,0,0,.15)); }
+  .k-pin { position: absolute; translate: -50% -50%; pointer-events: none; }
+  .k-pin img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1.2cqw .8cqw rgba(0,0,0,.25)); }  /* 젤리 */
   .jl-liquid { background: radial-gradient(ellipse at 50% 40%, rgba(255,214,226,.95), rgba(255,143,176,.95) 75%); }
   .k-in > img.jl-fill, .k-in > img.jl-top { transform: none; translate: -50% -50%; }
   .k-in > img.jl-fill { opacity: .9; }
@@ -2789,6 +2786,7 @@
     'assets/tool_oil.png': { at: [.47, .05], deg: 118 },
     'assets/tool_broth.png': { at: [.07, .42], deg: 55 },
     'assets/tool_flour.png': { at: [.1, .33], deg: 75 },
+    'assets/tool_flourbag.png': { at: [.3, .08], deg: 100 },
     'assets/tool_mixbowl.png': { at: [.07, .3], deg: 72 },
     'assets/tool_sugar.png': { at: [.3, .1], deg: 95 },
     'assets/tool_water.png': { at: [.2, .16], deg: 60 },
@@ -3972,123 +3970,213 @@
     });
   }
 
-  // ===== 피자: 재료 넣기 → 반죽(젓기) → 밀대로 펴기 → 소스 바르기 → 토핑 → 오븐 굽기 =====
+  // ===== 피자: 재료 넣기 → 반죽(주걱) → 밀대로 펴기 → 소스 바르기 → 토핑 → 오븐 굽기 =====
   const PZ_BOARD = { l: 14, t: 38, s: 72 };
+  const PZ_C = { x: 48.6, y: 52 };                                   // 도마 그림 속 둥근 판 가운데 (도마 박스 %)
+  const PZ_BOWL = { l: 25, t: 58, s: 50 };
+  // 잘라낸 그림의 가로:세로 비율, 도마 박스 대비 가로 %
+  const PZ_AR = { pz_dough_t: 1.168, pz_roll_2: 1.354, pz_base_t: 1.574, pz_base_baked: 1.565, pz_sauce: 1.603, pz_cheese_melt: 1.144,
+    pz_in_flour: 1.934, pz_in_water: 1.915, pz_in_yeast: 1.829, pz_in_shaggy: 1.794 };
+  const PZ_W = { pz_dough_t: 40, pz_roll_2: 58, pz_base_t: 74, pz_base_baked: 74, pz_sauce: 62 };
+  const PZ_SAUCE_R = { x: 26, y: 15.5 };                             // 토핑이 흩어지는 타원 반지름 (소스 안쪽)
+  function pzLy(parent, id, w = PZ_W[id], x = PZ_C.x, y = PZ_C.y) {
+    const im = document.createElement('img');
+    im.src = `assets/${id}.png`; im.className = 'pz-ly'; im.alt = '';
+    Object.assign(im.style, { left: x + '%', top: y + '%', width: w + '%', height: w / PZ_AR[id] + '%' });
+    parent.appendChild(im);
+    return im;
+  }
+  // 볼: 뒤 그릇 → 속 재료 → 앞 테두리 (재료가 그릇 안에 담긴 것처럼)
+  const PZ_BOWL_IN = { pz_in_flour: [50, 53, 62], pz_in_water: [50, 53, 63], pz_in_yeast: [50, 52.5, 63], pz_in_shaggy: [50, 52, 62], pz_dough_t: [50, 47, 44] };
+  function pzBowl() {
+    const c = cook, B = PZ_BOWL;
+    c.bowl = kObj('assets/tool_mixbowl.png', B.l, B.t, B.s);
+    c.bowlIn = kAdd('', { left: B.l + 'cqw', top: B.t + 'cqw', width: B.s + 'cqw', height: B.s + 'cqw' }, 'k-in');
+    c.bowlImgs = {};
+    Object.entries(PZ_BOWL_IN).forEach(([id, [x, y, w]]) => { const im = pzLy(c.bowlIn, id, w, x, y); im.style.opacity = 0; c.bowlImgs[id] = im; });
+    c.bowlFront = kObj('assets/tool_mixbowl_front.png', B.l, B.t, B.s);
+  }
+  function pzBowlShow(id, ms = 500) {
+    Object.entries(cook.bowlImgs).forEach(([k, im]) => { im.style.transition = `opacity ${ms}ms`; im.style.opacity = k === id ? 1 : 0; });
+  }
+  // 1. 재료 넣기: 밀가루 → 물 → 이스트 순서로 하나씩 그릇 아래에서 올라옴
+  const PZ_ADD = [
+    { key: 'flour', src: 'assets/tool_flourbag.png', w: 26, show: 'pz_in_flour', guide: '밀가루 포대를 끌어다 볼에 부어요!', pop: '솔솔~', dots: ['#ffffff', '#fff6e2', '#f3e9d2'], sprinkle: true },
+    { key: 'water', src: 'assets/tool_water.png', w: 24, show: 'pz_in_water', guide: '물을 끌어다 가운데에 부어요!', pop: '졸졸~', dots: ['#d8f1ff', '#ffffff'], color: 'linear-gradient(#e6f6ff, #bfe6fb)' },
+    { key: 'yeast', src: 'assets/tool_yeast.png', w: 21, show: 'pz_in_yeast', guide: '이스트를 솔솔 뿌려요!', pop: '솔솔~', dots: ['#e8c890', '#d7b07a'], sprinkle: true },
+  ];
   function pzMix() {
     const c = cook;
     resetStage(0);
-    Object.assign(c, { added: {}, tops: [], bake: null });
+    Object.assign(c, { tops: [], bake: null, sauceK: 0 });
     pzBowl();
-    const tools = [['assets/tool_flour.png', 6, 127, 24, 'flour', ['#ffffff', '#fff3d6']], ['assets/tool_water.png', 38, 126, 24, 'water', ['#d8f1ff', '#ffffff']], ['assets/tool_yeast.png', 71, 129, 21, 'yeast', ['#e8c890', '#f6e0b0']]];
-    tools.forEach(([src, l, t, w, key, dots]) => {
-      const o = kTool(src, l, t, w);
-      kDrag(o, src, c.bowl, () => {
-        o.remove();
-        kPour(src, c.bowl, { sprinkle: key !== 'water', color: 'linear-gradient(#e6f6ff, #bfe6fb)', dots, w, ms: 1200, surface: c.mixIn });
-        c.added[key] = true;
-        setTimeout(() => pzBowlFill(), 500);
-        kPop(key === 'water' ? '졸졸~' : '솔솔~', 50, 62, '#c0a080');
-        if (Object.keys(c.added).length === 3) { kCam('excited', '반죽 재료 준비!'); setTimeout(pzKnead, 1600); }
-      }, { size: w, hide: true });
-    });
+    pzAddNext(0);
   }
-  function pzBowl() {
-    const c = cook;
-    c.bowl = kObj('assets/tool_mixbowl.png', 25, 58, 50);
-    c.mixIn = kAdd('', { left: '35cqw', top: '76cqw', width: '30cqw', height: '14cqw', opacity: 0, background: 'radial-gradient(ellipse, #ffffff, #fff3d6 70%)' }, 'k-soup');
-    c.dough = kObj('assets/pz_dough.png', 36, 66, 28); c.dough.style.opacity = 0; c.dough.style.scale = '.4';
-    c.bowlFront = kObj('assets/tool_mixbowl_front.png', 25, 58, 50);
-    pzBowlFill();
+  function pzAddNext(i) {
+    const c = cook, a = PZ_ADD[i];
+    if (!a) { kGuide(''); kCam('excited', '반죽 재료 준비!'); setTimeout(pzKnead, 900); return; }
+    kGuide(a.guide);
+    const o = kTool(a.src, 50 - a.w / 2, 110, a.w);
+    kDrag(o, a.src, c.bowl, () => {
+      o.remove();
+      kPour(a.src, c.bowl, { sprinkle: a.sprinkle, color: a.color, dots: a.dots, w: a.w, ms: 1300, surface: c.bowlImgs.pz_in_flour });
+      setTimeout(() => pzBowlShow(a.show, 600), 450);
+      kPop(a.pop, 50, 64, '#c0a080');
+      setTimeout(() => pzAddNext(i + 1), 1450);
+    }, { size: a.w, hide: true });
   }
-  function pzBowlFill() {
-    const c = cook, n = Object.keys(c.added).length;
-    c.mixIn.style.opacity = n ? 1 : 0;
-    c.mixIn.style.background = c.added.water ? 'radial-gradient(ellipse, #fffdf6, #f3e6c8 70%)' : 'radial-gradient(ellipse, #ffffff, #fff3d6 70%)';
-    c.mixIn.style.scale = String(.6 + n * .15);
-  }
+  // 2. 반죽: 그릇 아래 주걱을 잡고 볼 안을 빙글빙글 → 덩어리 → 매끈한 반죽
   function pzKnead() {
-    const c = cook;
+    const c = cook, B = PZ_BOWL;
     resetStage(1);
     pzBowl();
+    pzBowlShow('pz_in_yeast', 0);
+    kGuide('주걱으로 볼 안을 빙글빙글 저어요!');
     kAdd('반죽', { left: '50cqw', top: '146cqw' }, 'k-glabel');
     const fill = kGauge(15, 151, 70, []).querySelector('.fill');
-    stirTool({ l: 22, t: 58, w: 56, h: 46 }, 'assets/tool_ladle.png', 20, Math.PI * 2 * 3, k => {
+    // 젓는 영역: 볼 + 아래 주걱 자리까지 (주걱을 잡고 시작해도 됨)
+    const area = kAdd('', { left: B.l + 'cqw', top: B.t + 'cqw', width: B.s + 'cqw', height: (140 - B.t) + 'cqw', zIndex: 9 }, 'obj hit');
+    const tool = pzHandTool('assets/tool_spatula.png', 24, 50, 122);
+    c.bowlIn.after(tool); tool.style.zIndex = '';                    // 볼 앞 테두리 뒤에 → 주걱 날이 반죽 속에 잠긴 것처럼
+    const hint = kAdd('👆', { left: '50cqw', top: (B.t + B.s * .5) + 'cqw' }, 'k-stirhint');
+    const center = () => { const r = c.bowl.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height * .5 }; };
+    let stage = 0;
+    bindStir(area, center, Math.PI * 2 * 3, (d, e, k) => {
+      hint.remove(); ladleTo(tool, e); tool.style.rotate = (Math.sin(Date.now() / 120) * 8) + 'deg';
       fill.style.width = k * 100 + '%';
-      c.dough.style.opacity = Math.min(1, k * 1.4); c.dough.style.scale = String(.4 + k * .6);
-      c.mixIn.style.opacity = 1 - k;
-    }, () => { kPop('쫀득쫀득!', 50, 64, '#e0702a'); kCam('wow', '반죽 완성!'); setTimeout(pzRoll, 900); });
+      const ns = k < .3 ? 0 : k < .75 ? 1 : 2;
+      if (ns !== stage) { stage = ns; pzBowlShow(['pz_in_yeast', 'pz_in_shaggy', 'pz_dough_t'][ns], 450); kPuff(50, B.t + B.s * .5, 5, 8); }
+      c.bowlIn.style.rotate = (Math.sin(k * 40) * 2) + 'deg';
+    }, () => {
+      area.remove(); tool.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+      c.bowlIn.style.rotate = '0deg';
+      kGuide(''); kPop('쫀득쫀득!', 50, 64, '#e0702a'); kCam('wow', '반죽 완성!'); setTimeout(pzRoll, 1000);
+    });
+  }
+  // 손에 쥐는 도구 (주걱·소스 숟가락): 처음엔 그릇 아래에 놓여 있다가, 누르면 손가락을 따라다님
+  function pzHandTool(src, size, x, y) {
+    const t = kAdd(`<img src="${src}" alt="">`, { left: x + 'cqw', top: y + 'cqw', width: size + 'cqw', height: size + 'cqw', zIndex: 10 }, 'pz-hand');
+    kRise(t.querySelector('img'));                                  // translate는 그림에만 (상자는 손가락 기준 자리 유지)
+    return t;
   }
   function pzBoardScene(step) {
     const c = cook;
     resetStage(step);
     c.pboard = kObj('assets/tool_pizzaboard.png', PZ_BOARD.l, PZ_BOARD.t, PZ_BOARD.s);
     c.pzIn = kAdd('', { left: PZ_BOARD.l + 'cqw', top: PZ_BOARD.t + 'cqw', width: PZ_BOARD.s + 'cqw', height: PZ_BOARD.s + 'cqw', isolation: 'isolate' }, 'k-in pz-in');
-    c.pzBase = document.createElement('img'); c.pzBase.src = 'assets/pz_base.png'; c.pzBase.className = 'pz-base'; c.pzIn.appendChild(c.pzBase);
-    c.sauce = document.createElement('div'); c.sauce.className = 'pz-sauce'; c.sauce.style.scale = String(c.sauceK || 0); c.pzIn.appendChild(c.sauce);
-    (c.tops || []).forEach(t => pzPiece(t, false));
+    c.pzBase = pzLy(c.pzIn, 'pz_base_t');
+    c.sauce = pzLy(c.pzIn, 'pz_sauce');
+    pzSauceMask(c.sauce, c.sauceK || 0);
+    (c.tops || []).forEach(t => pzPiece(c.pzIn, t, false));
   }
-  // 밀대: 반죽 위를 왔다 갔다 밀면 공 모양 반죽이 납작하고 넓게
+  // 소스: 가운데에서부터 둥글게 번지는 마스크 (k 0~1)
+  function pzSauceMask(el, k) {
+    if (k >= 1) { el.style.maskImage = el.style.webkitMaskImage = 'none'; el.style.opacity = 1; return; }
+    const r = 18 + k * 90;
+    const m = `radial-gradient(closest-side, #000 ${r}%, transparent ${r + 10}%)`;
+    el.style.maskImage = el.style.webkitMaskImage = m;
+    el.style.opacity = k > 0 ? 1 : 0;
+  }
+  // 3. 밀대: 반죽 가운데에 맞춘 밀대를 위아래로 밀면 반죽 → 반쯤 편 반죽 → 납작한 도우
   function pzRoll() {
-    const c = cook;
+    const c = cook, P = PZ_BOARD;
     pzBoardScene(2);
-    c.pzBase.style.opacity = 0; c.pzBase.style.scale = '.5';
-    const ball = document.createElement('img'); ball.src = 'assets/pz_dough.png'; ball.className = 'pz-ball'; c.pzIn.appendChild(ball);
+    c.pzBase.style.opacity = 0;
+    const dough = pzLy(c.pzIn, 'pz_dough_t', PZ_W.pz_dough_t, PZ_C.x, 47);
+    const half = pzLy(c.pzIn, 'pz_roll_2', PZ_W.pz_roll_2, PZ_C.x, 51); half.style.opacity = 0;
+    kGuide('밀대를 잡고 반죽 위를 위아래로 밀어요!');
     kAdd('밀대', { left: '50cqw', top: '146cqw' }, 'k-glabel');
     const fill = kGauge(15, 151, 70, []).querySelector('.fill');
-    const pin = kAdd('<img src="assets/tool_rollingpin.png" alt="">', { left: '47cqw', top: '96cqw', width: '58cqw', height: '58cqw', zIndex: 10 }, 'k-pin hit');   // 가로로 긴 밀대 그림이 정사각형 안에 있어서 박스도 정사각형
-    kRise(pin);
-    const hint = kAdd('👆', { left: '46cqw', top: '100cqw' }, 'k-rollhint');
-    let last = null, dist = 0, done = false;
-    pin.addEventListener('pointerdown', e => { e.preventDefault(); capPtr(pin, e); last = { x: e.clientX, y: e.clientY }; hint.remove(); });
-    pin.addEventListener('pointermove', e => {
-      if (!last || done) return;
+    const cx = P.l + P.s * PZ_C.x / 100, cy = P.t + P.s * PZ_C.y / 100;     // 반죽 가운데 (cqw)
+    const top = cy - 14, bot = cy + 16, rest = 116;                       // 밀대가 지나가는 범위, 처음 놓인 자리 (도마 아래)
+    const PIN_W = 64, PIN_H = PIN_W / 2.7, PIN_TILT = -10.5;              // 밀대 그림이 살짝 기울어 있어서 반대로 돌려 수평으로
+    const pin = kAdd('<img src="assets/tool_rollingpin_t.png" alt="">', { left: cx + 'cqw', top: rest + 'cqw', width: PIN_W + 'cqw', height: PIN_H + 'cqw', zIndex: 10 }, 'k-pin');
+    pin.querySelector('img').style.rotate = PIN_TILT + 'deg';
+    kRise(pin.querySelector('img'));
+    // 잡는 영역: 도마 + 밀대 자리 (밀대를 잡든 반죽 위를 누르든 시작)
+    const area = kAdd('', { left: P.l + 'cqw', top: (P.t + 6) + 'cqw', width: P.s + 'cqw', height: (rest + PIN_H / 2 + 4 - P.t - 6) + 'cqw', zIndex: 11 }, 'obj hit');
+    area.style.touchAction = 'none';
+    const hint = kAdd('👆', { left: cx + 'cqw', top: (rest + 4) + 'cqw' }, 'k-rollhint');
+    let last = null, dist = 0, done = false, py = rest;
+    const pinTo = y => { py = y; pin.style.top = y + 'cqw'; };
+    area.addEventListener('pointerdown', e => {
+      if (done) return;
+      e.preventDefault(); capPtr(area, e);
       const st = $('stage').getBoundingClientRect(), cq = st.width / 100;
-      const d = Math.hypot(e.clientX - last.x, e.clientY - last.y) / cq;
-      last = { x: e.clientX, y: e.clientY };
-      const y = Math.max(50, Math.min(104, (e.clientY - st.top) / cq));
-      pin.style.top = y + 'cqw';
-      dist += d;
-      const k = Math.min(1, dist / 140);
-      ball.style.opacity = 1 - k; ball.style.scale = String(1 + k * .8) + ' ' + String(1 - k * .6);
-      c.pzBase.style.opacity = k; c.pzBase.style.scale = String(.5 + k * .5);
-      fill.style.width = k * 100 + '%';
-      if (Math.random() < .25) kCrumbs((e.clientX - st.left) / cq, y, ['#ffffff', '#fff3d6'], 2);
-      if (k >= 1) { done = true; last = null; pin.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' }); kPop('납작하게 완성!', 50, 60, '#e0702a'); setTimeout(pzSauce, 900); }
+      last = (e.clientY - st.top) / cq; hint.remove();
+      pin.style.transition = 'top .15s'; pinTo(Math.max(top, Math.min(bot, last))); setTimeout(() => { pin.style.transition = ''; }, 160);
     });
-    const up = () => { last = null; }; pin.addEventListener('pointerup', up); pin.addEventListener('pointercancel', up);
+    area.addEventListener('pointermove', e => {
+      if (last === null || done) return;
+      const st = $('stage').getBoundingClientRect(), cq = st.width / 100;
+      const y = (e.clientY - st.top) / cq;
+      const ny = Math.max(top, Math.min(bot, y));
+      dist += Math.abs(ny - py); last = y; pinTo(ny);
+      pin.querySelector('img').style.rotate = (PIN_TILT + Math.sin(ny) * 2) + 'deg';   // 굴러가는 느낌 (살짝 흔들)
+      const k = Math.min(1, dist / 150);
+      // 반죽 → 반쯤 편 반죽 → 도우 (밀대 지나가는 쪽으로 살짝 눌림)
+      const a = Math.min(1, k * 2), b = Math.max(0, k * 2 - 1);
+      dough.style.opacity = 1 - a; half.style.opacity = a * (1 - b); c.pzBase.style.opacity = b;
+      const sq = 1 + Math.sin(Date.now() / 60) * .015;
+      [dough, half, c.pzBase].forEach(el => { el.style.scale = `${sq} ${2 - sq}`; });
+      fill.style.width = k * 100 + '%';
+      if (Math.random() < .2) kCrumbs(cx + (Math.random() - .5) * 40, ny, ['#ffffff', '#fff3d6'], 2);
+      if (k >= 1) {
+        done = true; last = null; area.remove();
+        [dough, half, c.pzBase].forEach(el => { el.style.scale = '1'; });
+        pin.animate([{ translate: '-50% -50%', opacity: 1 }, { translate: '-50% 80cqw', opacity: 0 }], { duration: 500, easing: 'ease-in', fill: 'forwards' });
+        kGuide(''); kPop('납작하게 완성!', 50, 60, '#e0702a'); kCam('wow', '도우 완성!'); setTimeout(pzSauce, 1000);
+      }
+    });
+    const up = () => { last = null; }; area.addEventListener('pointerup', up); area.addEventListener('pointercancel', up);
   }
+  // 4. 소스: 소스 숟가락을 잡고 도우 위를 빙글빙글 → 가운데부터 소스가 펴 발림
   function pzSauce() {
-    const c = cook;
+    const c = cook, P = PZ_BOARD;
     c.sauceK = 0;
     pzBoardScene(3);
+    kGuide('소스 숟가락으로 도우 위를 빙글빙글 펴 발라요!');
     kAdd('소스', { left: '50cqw', top: '146cqw' }, 'k-glabel');
     const fill = kGauge(15, 151, 70, []).querySelector('.fill');
-    kPour('assets/tool_ladle.png', c.pzIn, { color: '#d9311e', dots: ['#d9311e', '#ef6b3b'], w: 20, ms: 900 });
-    stirTool({ l: 18, t: 44, w: 64, h: 60 }, 'assets/tool_ladle.png', 18, Math.PI * 2 * 2.5, k => {
-      c.sauceK = .25 + k * .75; c.sauce.style.scale = String(c.sauceK);
+    const cx = P.l + P.s * PZ_C.x / 100, cy = P.t + P.s * PZ_C.y / 100;
+    const area = kAdd('', { left: P.l + 'cqw', top: (P.t + 6) + 'cqw', width: P.s + 'cqw', height: (138 - P.t - 6) + 'cqw', zIndex: 9 }, 'obj hit');
+    const tool = pzHandTool('assets/tool_saucespoon.png', 24, 50, 124);
+    const hint = kAdd('👆', { left: cx + 'cqw', top: cy + 'cqw' }, 'k-stirhint');
+    const center = () => { const r = c.pboard.getBoundingClientRect(); return { x: r.left + r.width * PZ_C.x / 100, y: r.top + r.height * PZ_C.y / 100 }; };
+    bindStir(area, center, Math.PI * 2 * 2.5, (d, e, k) => {
+      hint.remove(); ladleTo(tool, e);
+      tool.style.rotate = (Math.sin(Date.now() / 140) * 10) + 'deg';
+      c.sauceK = Math.max(.05, k); pzSauceMask(c.sauce, c.sauceK < 1 ? c.sauceK : .999);
       fill.style.width = k * 100 + '%';
-    }, () => { kPop('소스 듬뿍!', 50, 60, '#d9311e'); kCam('excited', '토마토 향~'); setTimeout(pzTop, 800); });
+      if (Math.random() < .12) { const st = $('stage').getBoundingClientRect(), cq = st.width / 100; kCrumbs((e.clientX - st.left) / cq, (e.clientY - st.top) / cq, ['#d9311e', '#ef6b3b'], 1); }
+    }, () => {
+      area.remove(); tool.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 300, fill: 'forwards' });
+      c.sauceK = 1; pzSauceMask(c.sauce, 1);
+      kGuide(''); kPop('소스 듬뿍!', 50, 60, '#d9311e'); kCam('excited', '토마토 향~'); setTimeout(pzTop, 900);
+    });
   }
-  // 토핑 한 번 놓을 때마다 조각이 여러 개 흩뿌려짐 (피자 위 % 좌표, 소스 타원 안)
-  function pzPiece(t, anim) {
-    const c = cook, im = document.createElement('img');
-    im.src = `assets/${t.id}.png`; im.className = 'pz-top';
+  // 토핑 한 번 놓을 때마다 조각이 여러 개 흩뿌려짐 (도마 박스 % 좌표, 소스 타원 안)
+  function pzPiece(parent, t, anim) {
+    const im = document.createElement('img');
+    im.src = `assets/${t.id}.png`; im.className = 'pz-top'; im.alt = '';
     Object.assign(im.style, { left: t.x + '%', top: t.y + '%', width: t.w + '%', height: t.w + '%', rotate: t.rot + 'deg', zIndex: t.z });
-    c.pzIn.appendChild(im);
+    parent.appendChild(im);
     if (anim) im.animate([{ translate: '-50% -200%', opacity: 0 }, { translate: '-50% -50%', opacity: 1 }], { duration: 260, delay: anim * 40, fill: 'backwards', easing: 'cubic-bezier(.3,1.5,.5,1)' });
+    return im;
   }
   function pzTop() {
     const c = cook;
     pzBoardScene(4);
+    kGuide('토핑을 끌어다 피자 위에 올려요!');
     c.dropTarget = c.pboard;
     c.onDropItem = it => {
       const kinds = new Set(c.tops.map(t => t.id));
       if (!kinds.has(it.id) && kinds.size >= 6) { kToast('토핑은 6가지까지!'); return; }
       const n = it.id === 'pz_cheese' ? 12 : 6;
       for (let k = 0; k < n; k++) {
-        const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * .9;
-        const t = { id: it.id, x: 46 + Math.cos(a) * r * 27, y: 51 + Math.sin(a) * r * 15, w: it.id === 'pz_cheese' ? 16 : 12.5, rot: Math.random() * 360, z: it.id === 'pz_cheese' ? 3 : 4 + c.tops.length };
-        c.tops.push(t); pzPiece(t, k + 1);
+        const a = Math.random() * Math.PI * 2, r = Math.sqrt(Math.random()) * .92;
+        const t = { id: it.id, x: PZ_C.x + Math.cos(a) * r * PZ_SAUCE_R.x, y: PZ_C.y + Math.sin(a) * r * PZ_SAUCE_R.y, w: it.id === 'pz_cheese' ? 15 : 12, rot: Math.random() * 360, z: it.id === 'pz_cheese' ? 3 : 4 + c.tops.length };
+        c.tops.push(t); pzPiece(c.pzIn, t, k + 1);
       }
       kPop(pick(['솔솔~', '듬뿍!', '착착!']), 50, 60, '#e0702a');
       kCam('excited', `${it.name}!`);
@@ -4098,16 +4186,36 @@
     renderTable();
     kNext('굽기 ▶', false, pzBake);
   }
-  // 굽기: 게이지가 차오르는 동안 피자가 노릇해짐 → 초록 칸에서 '꺼내기!'
-  const PZ_BAKE = k => `sepia(${Math.min(.6, k * .45)}) saturate(${1 + k * .35}) brightness(${1 - Math.max(0, k - 1) * .45})`;
+  // 굽기: 게이지가 차오르는 동안 도우가 노릇해지고 치즈가 녹음 → 초록 칸에서 '꺼내기!' (넘으면 타서 어두워짐)
+  const PZ_BURN = k => { const b = Math.max(0, k - .86); return b ? `brightness(${1 - b * 1.6}) saturate(${1 + b * 1.5}) contrast(${1 + b * .5})` : 'none'; };   // 탄 정도: 어둡고 진하게 (갈색 그대로)
+  const PZ_MELT_W = 19;
+  // 피자 그림 한 판 (도마 박스 기준 % 좌표 그대로) - 오븐 창 속·완성 화면 공용 층 목록
+  function pzLayers(k) {
+    const c = cook, bake = Math.min(1, k / .75);
+    const L = [{ src: 'assets/pz_base_t.png', x: PZ_C.x, y: PZ_C.y, w: PZ_W.pz_base_t, h: PZ_W.pz_base_t / PZ_AR.pz_base_t, z: 2, base: true },
+      { src: 'assets/pz_base_baked.png', x: PZ_C.x, y: PZ_C.y, w: PZ_W.pz_base_baked, h: PZ_W.pz_base_baked / PZ_AR.pz_base_baked, z: 3, op: bake, base: true },
+      { src: 'assets/pz_sauce.png', x: PZ_C.x, y: PZ_C.y, w: PZ_W.pz_sauce, h: PZ_W.pz_sauce / PZ_AR.pz_sauce, z: 4, base: true }];
+    c.tops.forEach(t => {
+      L.push({ src: `assets/${t.id}.png`, x: t.x, y: t.y, w: t.w, rot: t.rot, z: t.z + 3, op: t.id === 'pz_cheese' ? 1 - bake * .85 : 1 });
+      if (t.id === 'pz_cheese') L.push({ src: 'assets/pz_cheese_melt.png', x: t.x, y: t.y, w: PZ_MELT_W, h: PZ_MELT_W / PZ_AR.pz_cheese_melt, rot: t.rot / 8 - 20, z: t.z + 3, op: bake });
+    });
+    return L;
+  }
+  const PZ_WIN = { l: 25.8, t: 77.9, w: 34.9, h: 24.4 };                 // 오븐 그림의 유리창 (cqw)
   function pzBake() {
-    const c = cook;
+    const c = cook, W = PZ_WIN;
     resetStage(5);
+    kGuide('노릇노릇해지면 초록 칸에서 꺼내요!');
     const oven = kObj('assets/tool_oven.png', 15, 50, 70);
-    const win = kAdd('', { left: '25cqw', top: '77cqw', width: '35cqw', height: '25cqw', zIndex: 3, overflow: 'hidden', borderRadius: '3cqw' }, 'k-in');   // 오븐 그림의 유리창 자리
-    const pz = document.createElement('div'); pz.className = 'pz-mini'; win.appendChild(pz);
-    pz.innerHTML = '<img class="pz-base" src="assets/pz_base.png" alt=""><div class="pz-sauce" style="scale:1"></div>' + c.tops.map(t => `<img class="pz-top" src="assets/${t.id}.png" alt="" style="left:${t.x}%;top:${t.y}%;width:${t.w}%;height:${t.w}%;rotate:${t.rot}deg;z-index:${t.z}">`).join('');
-    kAdd('', { left: '25cqw', top: '77cqw', width: '35cqw', height: '25cqw', zIndex: 4, borderRadius: '3cqw', background: 'linear-gradient(160deg, rgba(255,255,255,.35), rgba(255,200,120,.15) 50%, rgba(255,255,255,.2))', pointerEvents: 'none' }, 'k-soup');
+    const win = kAdd('', { left: W.l + 'cqw', top: W.t + 'cqw', width: W.w + 'cqw', height: W.h + 'cqw', zIndex: 3, overflow: 'hidden', borderRadius: '3cqw', background: 'radial-gradient(ellipse at 50% 70%, #ffcf7a, #e07a2c 70%, #a8481c)' }, 'k-in');
+    // 도우 가로가 창의 약 85%가 되도록: 도마 박스 크기 = 창 가로 * .85 / 도우 가로%
+    const S = W.w * .85 / (PZ_W.pz_base_t / 100);
+    const pz = document.createElement('div'); pz.className = 'pz-mini';
+    Object.assign(pz.style, { width: S + 'cqw', height: S + 'cqw', left: (W.w / 2 - S * PZ_C.x / 100) + 'cqw', top: (W.h * .56 - S * PZ_C.y / 100) + 'cqw' });
+    win.appendChild(pz);
+    const draw = k => { pz.innerHTML = layersHTML(pzLayers(k), 'pz-ly'); pz.style.filter = PZ_BURN(k); };
+    draw(0);
+    kAdd('', { left: W.l + 'cqw', top: W.t + 'cqw', width: W.w + 'cqw', height: W.h + 'cqw', zIndex: 4, borderRadius: '3cqw', background: 'linear-gradient(160deg, rgba(255,255,255,.35), rgba(255,200,120,.12) 50%, rgba(255,255,255,.18))', pointerEvents: 'none' }, 'k-soup');
     oven.animate([{ scale: '.6', opacity: 0 }, { scale: '1', opacity: 1 }], { duration: 400, easing: 'cubic-bezier(.3,1.5,.5,1)' });
     kAdd('굽기', { left: '37cqw', top: '150cqw' }, 'k-glabel');
     const g = kGauge(5, 154, 64, [[62, 82, '#bff0d8'], [90, 100, '#ffd0d0']]);
@@ -4116,12 +4224,13 @@
     btn.className = 'k-hold'; btn.innerHTML = '🧤<br>꺼내기!';
     Object.assign(btn.style, { left: '74cqw', top: '146cqw', width: '22cqw', height: '22cqw' });
     kStage.appendChild(btn);
-    let k = 0, done = false;
+    let k = 0, done = false, lastDraw = -1;
     const take = () => {
       if (done) return; done = true;
       const v = k * 100;
       c.bake = v < 62 ? 'raw' : v <= 82 ? 'good' : 'burnt';
       c.bakeK = k;
+      kGuide('');
       kPop({ raw: '앗 덜 익었다!', good: '노릇노릇 완벽!!', burnt: '앗 살짝 탔다!' }[c.bake], 50, 60, c.bake === 'good' ? '#f0a400' : '#e0702a');
       kCam(c.bake === 'good' ? 'wow' : 'excited', { raw: '쫀득하긴 해!', good: '치즈 늘어나는 것 봐!', burnt: '바삭하다 치자ㅋㅋ' }[c.bake]);
       setTimeout(finishPizza, 1100);
@@ -4131,23 +4240,27 @@
       if (done) return false;
       k = Math.min(1.12, k + dt / 5.5);
       fill.style.width = Math.min(100, k * 100) + '%';
-      pz.style.filter = PZ_BAKE(k);
-      if (Math.random() < dt * 3) kCrumbs(30 + Math.random() * 40, 76 + Math.random() * 20, ['#ffd27a', '#ff9a52'], 1);
+      if (k - lastDraw > .02) { lastDraw = k; draw(k); }
+      if (Math.random() < dt * 3) kCrumbs(W.l + 4 + Math.random() * (W.w - 8), W.t + 3 + Math.random() * (W.h - 6), ['#ffd27a', '#ff9a52'], 1);
       if (k >= 1.12) take();
     });
   }
   function finishPizza() {
-    const c = cook, f = PZ_BAKE(c.bakeK || .75);
-    const layers = [{ src: 'assets/pz_base.png', x: 46, y: 52, w: 80, z: 2, filter: f, base: true },
-      { x: 46, y: 51, w: 60, h: 34, z: 3, css: `background:radial-gradient(ellipse, #e8452c 55%, #c92a16 85%, rgba(201,42,22,0) 100%);border-radius:50%;filter:${f};`, base: true }];
-    c.tops.forEach(t => layers.push({ src: `assets/${t.id}.png`, x: t.x, y: t.y, w: t.w, rot: t.rot, z: t.z + 3, filter: f }));
+    const c = cook, k = c.bakeK || .75, f = PZ_BURN(k);
+    // 6조각으로 잘라서: 조각마다 도우·소스를 부채꼴로 잘라 담고, 토핑은 놓인 각도의 조각에 → 먹방에서 한입에 한 조각씩
+    const N = 6, A0 = -Math.PI / 2, step = Math.PI * 2 / N;
+    const wedge = i => { const p = ['50% 50%']; for (let s = 0; s <= 4; s++) { const a = A0 + (i + s / 4) * step; p.push(`${50 + Math.cos(a) * 130}% ${50 + Math.sin(a) * 130}%`); } return `clip-path:polygon(${p.join(',')});`; };
+    const sliceOf = L => { const a = Math.atan2((L.y - PZ_C.y) / (PZ_W.pz_base_t / PZ_AR.pz_base_t / 2), (L.x - PZ_C.x) / (PZ_W.pz_base_t / 2)); return Math.floor((((a - A0) % (Math.PI * 2)) + Math.PI * 2) % (Math.PI * 2) / step) % N; };
+    const all = pzLayers(k), fl = f === 'none' ? '' : f, layers = [];
+    for (let i = 0; i < N; i++) all.filter(L => L.base).forEach(L => layers.push({ ...L, base: false, g: i, css: wedge(i), filter: fl }));
+    all.filter(L => !L.base).forEach(L => layers.push({ ...L, g: sliceOf(L), filter: fl }));
     const ids = new Set(c.tops.map(t => t.id));
     const name = ids.has('pz_pineapple') && ids.has('pz_ham') ? '하와이안 피자' : ids.has('pz_pepperoni') && ids.size <= 2 ? '페퍼로니 피자'
       : ids.has('pz_shrimp') ? '쉬림프 피자' : ids.size >= 5 ? '콤비네이션 피자' : ids.has('pz_cheese') && ids.size === 1 ? '치즈 피자' : '솜이표 수제 피자';
     showDone({
       food: { id: 'pizza', name: ({ raw: '쫀득 ', good: '노릇노릇 ', burnt: '바삭 탄 ' }[c.bake] || '') + name, emo: 'pizza' },
       img: 'assets/tool_pizzaboard.png', stages: ['assets/tool_pizzaboard.png'], empty: 'assets/tool_pizzaboard.png',
-      layers, w: 92, size: 6 + ids.size, sub: `토핑: ${[...ids].map(id => itemAny('pizza', id).name).join(', ') || '없음'}`,
+      layers, w: 92, size: 6 + ids.size, bites: N, sub: `토핑: ${[...ids].map(id => itemAny('pizza', id).name).join(', ') || '없음'}`,
     });
   }
 
