@@ -410,7 +410,14 @@
   .pz-ly, .k-in > img.pz-ly { position: absolute; transform: none; translate: -50% -50%; object-fit: contain; pointer-events: none; transition: opacity .25s; }
   .k-in > img.pz-top, .pz-mini > img.pz-top { transform: none; translate: -50% -50%; filter: drop-shadow(0 .3cqw .3cqw rgba(0,0,0,.18)); }
   .pz-mini { position: absolute; }
-  .pz-hand { position: absolute; pointer-events: none; translate: -30% -80%; }   /* 손가락 = 그림의 (30%, 80%) 자리 (주걱 날·숟가락 머리 근처) */
+  .pz-ovenbox { position: absolute; pointer-events: none; }
+  .pz-ovenshadow { position: absolute; border-radius: 50%; background: radial-gradient(ellipse, rgba(110,40,10,.45), rgba(110,40,10,0) 70%); }
+  /* 오븐 속 불빛: 유리창 모양(oven_win.png)으로만 보이게. 위쪽 열선이 붉게 달아오름 */
+  .pz-ovenglow { position: absolute; pointer-events: none; mix-blend-mode: soft-light; opacity: .35;
+    -webkit-mask: url('assets/oven_win.png') center / 100% 100% no-repeat; mask: url('assets/oven_win.png') center / 100% 100% no-repeat;
+    background: linear-gradient(to bottom, transparent 40%, rgba(255,70,20,.95) 41.5%, rgba(255,120,40,.4) 45%, transparent 52%),
+                radial-gradient(ellipse 40% 30% at 43% 60%, rgba(255,230,140,1), rgba(255,140,40,.7) 60%, rgba(150,50,10,.9) 100%); }
+  .pz-steam { position: absolute; z-index: 30; width: 5cqw; height: 5cqw; border-radius: 50%; background: radial-gradient(circle, rgba(255,255,255,.9), rgba(255,255,255,0) 70%); pointer-events: none; translate: -50% -50%; }  .pz-hand { position: absolute; pointer-events: none; translate: -30% -80%; }   /* 손가락 = 그림의 (30%, 80%) 자리 (주걱 날·숟가락 머리 근처) */
   .pz-hand img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1cqw .8cqw rgba(0,0,0,.22)); }
   .pz-mini > .pz-ly { filter: drop-shadow(0 .2cqw .2cqw rgba(0,0,0,.15)); }
   .k-pin { position: absolute; translate: -50% -50%; pointer-events: none; }
@@ -4201,22 +4208,26 @@
     });
     return L;
   }
-  const PZ_WIN = { l: 25.8, t: 77.9, w: 34.9, h: 24.4 };                 // 오븐 그림의 유리창 (cqw)
+  // 오븐: 뒤(오븐 속까지 그려진 원래 그림) → 피자 → 불빛(창 모양 마스크) → 앞(유리창을 뚫은 문틀 + 반사광)
+  const PZ_OVEN = { l: 15, t: 50, s: 70 };
+  const PZ_IN_OVEN = { x: 42.8, y: 90.6, w: 26, flat: .62 };          // 선반 위 피자 가운데 (cqw), 도우 가로, 앞에서 본 납작함
   function pzBake() {
-    const c = cook, W = PZ_WIN;
+    const c = cook, O = PZ_OVEN, P = PZ_IN_OVEN;
     resetStage(5);
     kGuide('노릇노릇해지면 초록 칸에서 꺼내요!');
-    const oven = kObj('assets/tool_oven.png', 15, 50, 70);
-    const win = kAdd('', { left: W.l + 'cqw', top: W.t + 'cqw', width: W.w + 'cqw', height: W.h + 'cqw', zIndex: 3, overflow: 'hidden', borderRadius: '3cqw', background: 'radial-gradient(ellipse at 50% 70%, #ffcf7a, #e07a2c 70%, #a8481c)' }, 'k-in');
-    // 도우 가로가 창의 약 85%가 되도록: 도마 박스 크기 = 창 가로 * .85 / 도우 가로%
-    const S = W.w * .85 / (PZ_W.pz_base_t / 100);
-    const pz = document.createElement('div'); pz.className = 'pz-mini';
-    Object.assign(pz.style, { width: S + 'cqw', height: S + 'cqw', left: (W.w / 2 - S * PZ_C.x / 100) + 'cqw', top: (W.h * .56 - S * PZ_C.y / 100) + 'cqw' });
-    win.appendChild(pz);
+    const box = kAdd('', { left: 0, top: 0, width: '100cqw', height: '100%', transformOrigin: '50cqw 85cqw' }, 'pz-ovenbox');
+    const put = el => { box.appendChild(el); return el; };
+    put(kObj('assets/tool_oven.png', O.l, O.t, O.s));
+    const S = P.w / (PZ_W.pz_base_t / 100);                              // 피자 판(도마 박스) 크기
+    const shadow = put(kAdd('', { left: (P.x - P.w * .55) + 'cqw', top: (P.y + 1) + 'cqw', width: (P.w * 1.1) + 'cqw', height: (P.w * .2) + 'cqw' }, 'pz-ovenshadow'));
+    const pz = put(kAdd('', { width: S + 'cqw', height: S + 'cqw', left: (P.x - S * PZ_C.x / 100) + 'cqw', top: (P.y - S * PZ_C.y / 100) + 'cqw', transformOrigin: `${PZ_C.x}% ${PZ_C.y}%`, scale: `1 ${P.flat}` }, 'pz-mini'));
     const draw = k => { pz.innerHTML = layersHTML(pzLayers(k), 'pz-ly'); pz.style.filter = PZ_BURN(k); };
     draw(0);
-    kAdd('', { left: W.l + 'cqw', top: W.t + 'cqw', width: W.w + 'cqw', height: W.h + 'cqw', zIndex: 4, borderRadius: '3cqw', background: 'linear-gradient(160deg, rgba(255,255,255,.35), rgba(255,200,120,.12) 50%, rgba(255,255,255,.18))', pointerEvents: 'none' }, 'k-soup');
-    oven.animate([{ scale: '.6', opacity: 0 }, { scale: '1', opacity: 1 }], { duration: 400, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+    const glow = put(kAdd('', { left: O.l + 'cqw', top: O.t + 'cqw', width: O.s + 'cqw', height: O.s + 'cqw' }, 'pz-ovenglow'));
+    put(kObj('assets/oven_front.png', O.l, O.t, O.s));
+    box.animate([{ scale: '.6', opacity: 0 }, { scale: '1', opacity: 1 }], { duration: 400, easing: 'cubic-bezier(.3,1.5,.5,1)' });
+    pz.animate([{ opacity: 0, translate: '0 -3cqw' }, { opacity: 1, translate: '0 0' }], { duration: 500, delay: 250, easing: 'ease-out', fill: 'backwards' });
+    shadow.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, delay: 250, fill: 'backwards' });
     kAdd('굽기', { left: '37cqw', top: '150cqw' }, 'k-glabel');
     const g = kGauge(5, 154, 64, [[62, 82, '#bff0d8'], [90, 100, '#ffd0d0']]);
     const fill = g.querySelector('.fill');
@@ -4241,11 +4252,17 @@
       k = Math.min(1.12, k + dt / 5.5);
       fill.style.width = Math.min(100, k * 100) + '%';
       if (k - lastDraw > .02) { lastDraw = k; draw(k); }
-      if (Math.random() < dt * 3) kCrumbs(W.l + 4 + Math.random() * (W.w - 8), W.t + 3 + Math.random() * (W.h - 6), ['#ffd27a', '#ff9a52'], 1);
+      glow.style.opacity = Math.min(1, .35 + k * .65) * (.92 + Math.random() * .08);   // 구울수록 오븐 속이 더 달아오름 (살짝 일렁)
+      if (Math.random() < dt * (1 + k * 2)) pzSteam();
       if (k >= 1.12) take();
     });
   }
-  function finishPizza() {
+  function pzSteam() {
+    const s = document.createElement('span'); s.className = 'pz-steam';
+    Object.assign(s.style, { left: (51.5 + (Math.random() - .5) * 4) + 'cqw', top: '54cqw' });
+    kStage.appendChild(s);
+    s.animate([{ opacity: 0, transform: 'scale(.5)' }, { opacity: .9, offset: .25 }, { opacity: 0, transform: `translate(${(Math.random() - .5) * 8}cqw, -16cqw) scale(1.8)` }], { duration: 1400, easing: 'ease-out' }).onfinish = () => s.remove();
+  }  function finishPizza() {
     const c = cook, k = c.bakeK || .75, f = PZ_BURN(k);
     // 6조각으로 잘라서: 조각마다 도우·소스를 부채꼴로 잘라 담고, 토핑은 놓인 각도의 조각에 → 먹방에서 한입에 한 조각씩
     const N = 6, A0 = -Math.PI / 2, step = Math.PI * 2 / N;
