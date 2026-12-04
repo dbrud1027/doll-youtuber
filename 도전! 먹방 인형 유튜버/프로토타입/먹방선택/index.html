@@ -430,14 +430,15 @@
   .pz-hand img { width: 100%; height: 100%; object-fit: contain; filter: drop-shadow(0 1cqw .8cqw rgba(0,0,0,.22)); }
   .pz-mini > .pz-ly { filter: drop-shadow(0 .2cqw .2cqw rgba(0,0,0,.15)); }
   .k-pin { position: absolute; translate: -50% -50%; pointer-events: none; }
-  .jl-dial { position: absolute; touch-action: none; cursor: grab; }
-  .jl-dial > .face { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: fill; transition: filter .2s; filter: drop-shadow(0 1cqw .6cqw rgba(0,0,0,.18)); }
-  .jl-dial > .needle { position: absolute; left: 50%; top: 50%; height: 39%; width: auto; translate: -50% -82.8%; transform-origin: 50% 82.8%; filter: drop-shadow(0 .5cqw .4cqw rgba(0,0,0,.25)); }   /* 바늘 그림의 둥근 축(82.8%)이 게이지 가운데 */
-  .jl-dial.good > .face { filter: drop-shadow(0 0 1.6cqw #6fe0a8) drop-shadow(0 0 .6cqw #b8f5d6) brightness(1.04); }
   .k-pin img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1.2cqw .8cqw rgba(0,0,0,.25)); }  /* 젤리 */
   .k-in > img.jl-fill, .k-in > img.jl-top { transform: none; translate: -50% -50%; }
   .k-in > img.jl-fill { opacity: .9; }
-  .jl-mini { transform-origin: 50% 72%; }
+  .jl-mini { transform-origin: 50% 80%; }
+  .jl-cold { position: absolute; z-index: 12; height: auto; pointer-events: none; filter: drop-shadow(0 0 .8cqw rgba(110,185,255,.55)); }
+  .jl-hold { touch-action: none; cursor: pointer; }
+  .k-presshint { position: absolute; z-index: 12; font-size: 10cqw; pointer-events: none; translate: -50% -50%; filter: drop-shadow(0 .8cqw .6cqw rgba(0,0,0,.25)); animation: pressHint 1.1s ease-in-out infinite; }
+  @keyframes pressHint { 0%, 100% { scale: 1; } 45% { scale: .82; } }
+  .k-in > img.jl-liq { transform: none; translate: -50% -50%; object-fit: fill; }
   .jl-mini .jl-ly, .k-in > img.jl-ly { position: absolute; transform: none; translate: -50% -50%; object-fit: contain; }
   @keyframes pushHint { 0% { translate: 0 0; opacity: 0; } 15% { opacity: 1; } 75% { translate: -20cqw -17cqw; opacity: 1; } 100% { translate: -20cqw -17cqw; opacity: 0; } }
   /* 게이지 */
@@ -2524,7 +2525,7 @@
   const STEP_NAMES = { malatang: ['재료 담기', '육수 붓기', '마라 넣기', '재료 넣기', '불 켜기', '끓이기'], chicken: ['튀김가루', '문지르기', '기름 붓기', '불 켜기', '튀기기', '토핑하기'],
     school: ['급식 담기'], dosirak: ['도시락 채우기'], tanghulu: ['과일 꽂기', '설탕 붓기', '물 붓기', '시럽 끓이기', '코팅하기'],
     sushi: ['밥 퍼담기', '단촛물', '버무리기', '둥글게 말기', '토핑 올리기'], pizza: ['재료 넣기', '반죽하기', '밀대', '소스', '토핑', '굽기'],
-    jelly: ['파우더', '물 붓기', '섞기', '틀에 붓기', '속재료', '토핑', '굳히기'] };
+    jelly: ['파우더', '물 붓기', '섞기', '틀에 붓기', '속재료', '굳히기', '토핑'] };
   const COOK_START = { malatang: () => malaPick(), chicken: () => chkFlour(), school: () => stackPick(), dosirak: () => stackPick(),
     tanghulu: () => thSkewer(), sushi: () => suRice(), pizza: () => pzMix(), jelly: () => jlPowder() };
   const RAW_F = 'saturate(.35) sepia(.4) hue-rotate(-35deg) brightness(1.22)';   // 튀기기 전 생닭 색
@@ -4349,7 +4350,10 @@
   const JL_MOLD = { l: 18, t: 44, s: 64 }, JL_BEAR = { x: 50, y: 45, w: 75 };   // 곰돌이 젤리: 틀 박스 안 %
   // 볼: 뒤 그릇 → 속 그림(가루·가루 뜬 물·젤리물, 맛 색으로 돌림) → 앞 테두리 (피자 볼과 같은 자리)
   const JL_FRIDGE_OPEN = { l: 20.56, t: 44.05, w: 47.74, h: 55.54 };   // 문 열린 냉장고: 닫힌 냉장고(22,44,56)와 몸통이 겹치게 맞춘 자리
-  const JL_SHELF = { l: 39.5, t: 68.8, w: 19 };              // 냉장고 유리 선반 위 젤리 자리
+  const JL_SHELF = { l: 41.2, t: 68.2, w: 15.5 };              // 냉장고 유리 선반 위 틀 자리 (틀 박스)
+  const JL_LIQ = { x: 50, y: 50, w: 100, h: 100, cover: .45 }; // 틀 속 젤리물 그림 (틀 박스 %), cover: 속재료 위에 덮는 젤리물 불투명도
+  const JL_PLATE = { l: 14, t: 38, s: 72 };                  // 토핑 단계 접시 박스
+  const JL_HOLD_SEC = 3;                                     // 냉장고를 몇 초 꾹 누르면 다 굳는지
   const JL_IN = { jl_in_powder: [50, 55, 40, 1.77], jl_in_water: [50, 53, 63, 1.9], jl_in_liquid: [50, 53, 63, 1.9] };   // [x, y, 너비, 가로세로비] 볼 박스 안 %
   function jlBowlScene(step) {
     const c = cook, B = PZ_BOWL;
@@ -4430,18 +4434,26 @@
       kGuide(''); kPop('말랑말랑 젤리물!', 50, 64, '#ff5c86'); kCam('excited', '매끈매끈!'); setTimeout(jlPour, 1000);
     });
   }
-  // 곰돌이 틀 + 젤리(뒤) → 속재료 → 젤리(반투명 앞) → 토핑 순으로 겹쳐서 속재료가 젤리 안에 박힌 것처럼
+  // 곰돌이 틀 + 젤리물(뒤) → 속재료 → 같은 젤리물(반투명, 앞) 순으로 겹쳐서 속재료가 젤리물에 잠긴 것처럼
   function jlMoldScene(step) {
     const c = cook, M = JL_MOLD;
     resetStage(step);
     c.mold = kObj('assets/tool_bearmold.png', M.l, M.t, M.s);
     c.jIn = kAdd('', { left: M.l + 'cqw', top: M.t + 'cqw', width: M.s + 'cqw', height: M.s + 'cqw', isolation: 'isolate' }, 'k-in jl-in');
-    const bear = (cls, op) => { const im = document.createElement('img'); im.src = 'assets/jl_bear.png'; im.className = cls; Object.assign(im.style, { left: JL_BEAR.x + '%', top: JL_BEAR.y + '%', width: JL_BEAR.w + '%', height: JL_BEAR.w + '%', filter: jlFilter(), opacity: op }); c.jIn.appendChild(im); return im; };
-    c.jFront = null;                                   // 이전 화면의 덮개를 가리키지 않게 (속재료는 아직 덮개 없이 맨 뒤 젤리 위에)
-    c.jBack = bear('jl-bear', c.poured ? 1 : 0);
+    const liq = (cls, op) => { const im = document.createElement('img'); im.src = 'assets/jl_liquid.png'; im.className = cls; Object.assign(im.style, { left: JL_LIQ.x + '%', top: JL_LIQ.y + '%', width: JL_LIQ.w + '%', height: JL_LIQ.h + '%', filter: jlFilter(), opacity: op, zIndex: cls.includes('front') ? 8 : 2 }); c.jIn.appendChild(im); return im; };
+    c.jFront = null;                                   // 이전 화면의 덮개를 가리키지 않게 (속재료는 덮개 바로 아래에 끼움)
+    c.jBack = liq('jl-liq', c.poured ? 1 : 0);
     (c.fills || []).forEach(p => jlPiece(p, 'jl-fill', false));
-    c.jFront = bear('jl-bear front', c.poured ? .42 : 0);
-    (c.tops || []).forEach(p => jlPiece(p, 'jl-top', false));
+    c.jFront = liq('jl-liq front', c.poured ? JL_LIQ.cover : 0);
+  }
+  // 틀 + 젤리물 + 속재료 한 덩어리 (냉장고 안 작은 그림용, 틀 박스 % 그대로)
+  function jlMoldLayers() {
+    const c = cook, f = jlFilter();
+    const L = [{ src: 'assets/tool_bearmold.png', x: 50, y: 50, w: 100, z: 1, base: true },
+      { src: 'assets/jl_liquid.png', x: JL_LIQ.x, y: JL_LIQ.y, w: JL_LIQ.w, h: JL_LIQ.h, z: 2, filter: f, css: 'object-fit:fill;' }];
+    c.fills.forEach(p => L.push({ src: `assets/${p.id}.png`, x: p.x, y: p.y, w: p.w, rot: p.rot, z: 3, op: .9 }));
+    L.push({ src: 'assets/jl_liquid.png', x: JL_LIQ.x, y: JL_LIQ.y, w: JL_LIQ.w, h: JL_LIQ.h, z: 4, filter: f, op: JL_LIQ.cover, css: 'object-fit:fill;' });
+    return L;
   }
   function jlPiece(p, cls, anim) {
     const c = cook, im = document.createElement('img');
@@ -4462,8 +4474,9 @@
         grp.remove(); kGuide('');
         kPour(src, c.mold, { color: `linear-gradient(${col[0]}, ${col[1]})`, dots: [col[0], col[1]], w: 30, ms: 1500, spout: SPOUT['assets/tool_mixbowl.png'] });
         c.poured = true;
-        c.jBack.animate([{ opacity: 0, scale: '.5' }, { opacity: 1, scale: '1' }], { duration: 1100, delay: 400, fill: 'forwards', easing: 'ease-out' });
-        c.jFront.animate([{ opacity: 0 }, { opacity: .42 }], { duration: 1100, delay: 400, fill: 'forwards' });
+        // 젤리물이 틀 바닥부터 퍼지며 차오름
+        c.jBack.animate([{ opacity: 0, scale: '.55 .4' }, { opacity: .8, scale: '.9 .8', offset: .55 }, { opacity: 1, scale: '1' }], { duration: 1300, delay: 400, fill: 'forwards', easing: 'ease-out' });
+        c.jFront.animate([{ opacity: 0 }, { opacity: JL_LIQ.cover }], { duration: 1300, delay: 400, fill: 'forwards' });
         kPop('주르륵~', 50, 60, '#ff5c86'); kCam('excited', '곰돌이 젤리!');
         setTimeout(jlFill, 2000);
       }, { size: 30, hide: true });
@@ -4485,8 +4498,8 @@
   function jlSpot(ev, el) {
     const r = el.getBoundingClientRect();
     let x = (ev.clientX - r.left) / r.width * 100, y = (ev.clientY - r.top) / r.height * 100;
-    const dx = (x - 50) / 23, dy = (y - 50) / 15, d = Math.hypot(dx, dy);       // 곰 얼굴 타원 안 (틀 그림 기준)
-    if (d > 1) { x = 50 + dx / d * 23; y = 50 + dy / d * 15; }
+    const dx = (x - 50) / 32, dy = (y - 49) / 20, d = Math.hypot(dx, dy);       // 곰 얼굴 타원 안 (틀 그림의 젤리물 수면 기준)
+    if (d > 1) { x = 50 + dx / d * 32; y = 49 + dy / d * 20; }
     return [x + Math.random() * 4 - 2, y + Math.random() * 4 - 2];
   }
   function jlFill() {
@@ -4496,40 +4509,25 @@
     c.dropTarget = c.mold;
     c.onDropItem = (it, ev) => {
       if (c.fills.length >= 12) { kToast('속재료는 12개까지!'); return; }
-      const [x, y] = jlSpot(ev, c.mold), p = { id: it.id, x, y, w: it.id.startsWith('th_') ? 13 : 12, rot: Math.random() * 60 - 30 };
+      const [x, y] = jlSpot(ev, c.mold), p = { id: it.id, x, y, w: it.id.startsWith('th_') ? 15 : 14, rot: Math.random() * 60 - 30 };
       c.fills.push(p); jlPiece(p, 'jl-fill', true);
-      kCam('excited', pick(['쏙!', '젤리 속에 퐁당', `${it.name}!`]));
+      kCrumbs(JL_MOLD.l + JL_MOLD.s * x / 100, JL_MOLD.t + JL_MOLD.s * y / 100, (cook.flavor || JL_FLAVOR[0]).c, 5);   // 퐁당 물방울
+      kCam('excited', pick(['퐁당!', '젤리물에 퐁당', `${it.name}!`]));
       if (Math.random() < .4) kChat(pick([`${it.name} 젤리 귀엽다`, '말랑말랑 ASMR', '곰돌이 너무 귀여워ㅠ']));
-      kNext('다 넣었어 ▶', true, jlTop);
-    };
-    renderTable();
-    kNext('다 넣었어 ▶', false, jlTop);
-  }
-  function jlTop() {
-    const c = cook;
-    jlMoldScene(5);
-    c.tableKey = 'jellytop';
-    c.dropTarget = c.mold;
-    c.onDropItem = (it, ev) => {
-      if (c.tops.length >= 8) { kToast('토핑은 8개까지!'); return; }
-      const [x, y] = jlSpot(ev, c.mold), p = { id: it.id, x, y: y - 3, w: it.id === 'jl_cream' ? 16 : 12, rot: Math.random() * 40 - 20 };
-      c.tops.push(p); jlPiece(p, 'jl-top', true);
-      kCam('excited', pick(['장식 완료!', '반짝반짝', `${it.name}!`]));
       kNext('굳히러 가기 ▶', true, jlFridge);
     };
     renderTable();
-    kNext('굳히러 가기 ▶', true, jlFridge);
+    kNext('굳히러 가기 ▶', false, jlFridge);
   }
-  // 냉장고: 다이얼을 손가락으로 돌려 바늘을 초록(차가운) 칸에 두면 굳기 게이지가 참. 가만두면 바늘이 조금씩 따뜻한 쪽으로 밀려남
+  // 냉장고: 문 열린 냉장고 선반에 틀째 넣고 → 문 닫힘(쾅) → 냉장고를 꾹 누르고 있으면 흔들흔들 냉기·눈꽃이 나오며 굳기 게이지가 참 → 다 차면 문 열고 꺼냄
   function jlFridge() {
-    const c = cook;
-    resetStage(6);
+    const c = cook, S = JL_SHELF;
+    resetStage(5);
     c.tableKey = null;
-    // 문 열린 냉장고(선반) → 젤리가 선반에 쏙 → 문 닫힘(쾅) → 다 굳으면 문 열고 꺼냄
     const frOpen = kObj('assets/jl_fridge_open.png', JL_FRIDGE_OPEN.l, JL_FRIDGE_OPEN.t, JL_FRIDGE_OPEN.w, JL_FRIDGE_OPEN.h);
-    const mini = kAdd(layersHTML(jlLayers(), 'jl-ly'), { left: JL_SHELF.l + 'cqw', top: JL_SHELF.t + 'cqw', width: JL_SHELF.w + 'cqw', height: JL_SHELF.w + 'cqw' }, 'k-in jl-mini');
+    const mini = kAdd(layersHTML(jlMoldLayers(), 'jl-ly'), { left: S.l + 'cqw', top: S.t + 'cqw', width: S.w + 'cqw', height: S.w + 'cqw' }, 'k-in jl-mini');
     const fr = kObj('assets/tool_fridge.png', 22, 44, 56);
-    fr.style.opacity = 0;
+    fr.style.opacity = 0; fr.style.transformOrigin = '50% 96%';
     mini.animate([{ translate: '0 70cqw', scale: '2.2' }, { translate: '0 0', scale: '1' }], { duration: 800, easing: 'cubic-bezier(.3,1.2,.5,1)' });
     const door = (open, ms = 220) => {
       fr.animate([{ opacity: open ? 1 : 0 }, { opacity: open ? 0 : 1 }], { duration: ms, fill: 'forwards' });
@@ -4537,52 +4535,98 @@
       mini.animate([{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], { duration: ms, fill: 'forwards' });
     };
     setTimeout(() => { kPop('쏙!', 50, 72, '#5aa8d8'); }, 750);
+    kAdd('굳기', { left: '50cqw', top: '118cqw' }, 'k-glabel');
+    const fill = kGauge(15, 123, 70, []).querySelector('.fill');
+    const hit = kAdd('', { left: '24cqw', top: '44cqw', width: '52cqw', height: '58cqw', zIndex: 9 }, 'obj hit jl-hold');
+    let shut = false, hold = false, prog = 0, t = 0, coldT = 0, sayT = 0, hint = null;
     setTimeout(() => {
+      if (cook.step !== 5) return;
       door(false);
-      setTimeout(() => { fr.animate([{ scale: '1' }, { scale: '1.04 .97' }, { scale: '1' }], { duration: 260 }); kPop('쾅!', 50, 70, '#5aa8d8'); }, 200);
+      setTimeout(() => {
+        fr.animate([{ scale: '1' }, { scale: '1.04 .97' }, { scale: '1' }], { duration: 260 }); kPop('쾅!', 50, 70, '#5aa8d8');
+        shut = true;
+        kGuide('냉장고를 꾹 누르고 있으면 꽁꽁 얼어요!');
+        hint = kAdd('👆', { left: '50cqw', top: '80cqw' }, 'k-presshint');
+      }, 200);
     }, 1300);
-    kAdd('냉장 온도', { left: '50cqw', top: '108cqw' }, 'k-glabel');
-    kGuide('바늘을 돌려 초록 칸에 맞춰요!');
-    const dial = kAdd('<img class="face" src="assets/jl_gauge.png" alt=""><img class="needle" src="assets/jl_needle.png" alt="">', { left: '32cqw', top: '111cqw', width: '36cqw', height: '36cqw', zIndex: 9 }, 'jl-dial hit');
-    const needle = dial.querySelector('.needle');
-    kAdd('굳기', { left: '50cqw', top: '152cqw' }, 'k-glabel');
-    const fill = kGauge(15, 156, 70, []).querySelector('.fill');
-    // 각도: -100(파랑·차가움) ~ 100(빨강·따뜻함). 게이지 그림의 초록 칸 = 약 -62 ~ -24
-    const A_MIN = -100, A_MAX = 100, G0 = -60, G1 = -26;
-    let ang = 85, prog = 0, drag = false, shut = false;
-    setTimeout(() => { shut = true; }, 1500);              // 문이 닫힌 뒤부터 굳기 시작
-    const setAng = a => { ang = Math.max(A_MIN, Math.min(A_MAX, a)); needle.style.rotate = ang + 'deg'; };
-    setAng(ang);
-    const toAng = e => { const r = dial.getBoundingClientRect(); return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI; };
-    dial.addEventListener('pointerdown', e => { e.preventDefault(); capPtr(dial, e); drag = true; setAng(toAng(e)); });
-    dial.addEventListener('pointermove', e => { if (drag) setAng(toAng(e)); });
-    const up = () => { drag = false; }; dial.addEventListener('pointerup', up); dial.addEventListener('pointercancel', up);
-    let sayT = 0;
+    hit.addEventListener('pointerdown', e => { e.preventDefault(); if (!shut) return; capPtr(hit, e); hold = true; if (hint) { hint.remove(); hint = null; } });
+    const up = () => { hold = false; };
+    ['pointerup', 'pointercancel', 'lostpointercapture'].forEach(n => hit.addEventListener(n, up));
     kLoop(dt => {
-      if (!drag) setAng(ang + 6 * dt);                     // 문을 닫아 둬도 조금씩 따뜻해짐
-      const good = ang >= G0 && ang <= G1;
-      dial.classList.toggle('good', good);
-      if (good && shut) prog += 100 / 4.5 * dt;
+      if (hold && shut) {
+        t += dt; prog += 100 / JL_HOLD_SEC * dt;
+        fr.style.rotate = (Math.sin(t * 34) * 2.2) + 'deg';                 // 흔들흔들
+        fr.style.translate = `${Math.sin(t * 51) * .5}cqw 0`;
+        coldT -= dt;
+        if (coldT <= 0) { coldT = .07; jlCold(); }
+        sayT -= dt;
+        if (sayT <= 0) { sayT = 1.1; kPop(pick(['꽁꽁~', '부르르', '차가워!']), 50, 40, '#5aa8d8'); }
+      } else { fr.style.rotate = '0deg'; fr.style.translate = '0 0'; }
       fill.style.width = Math.min(100, prog) + '%';
-      sayT -= dt;
-      if (sayT <= 0 && good) { sayT = 1.2; kPop(pick(['꽁꽁~', '탱글탱글', '말랑말랑']), 50, 64, '#5aa8d8'); }
       if (prog >= 100) {
-        kGuide('');
-        door(true, 260);                                    // 문 열고 다 굳은 젤리 보여 주기
-        mini.animate([{ scale: '1' }, { scale: '1.15 .88' }, { scale: '.94 1.08' }, { scale: '1' }], { duration: 600, delay: 250 });
-        kPop('탱글탱글 완성!!', 50, 64, '#ff5c86'); kCam('wow', '곰돌이 젤리 완성!'); setTimeout(finishJelly, 1600); return false;
+        hold = false; shut = false; hit.remove(); kGuide('');
+        fr.style.rotate = '0deg'; fr.style.translate = '0 0';
+        for (let i = 0; i < 10; i++) setTimeout(jlCold, i * 40);
+        setTimeout(() => {
+          door(true, 260);                                                    // 문 열고 다 굳은 젤리 보여 주기
+          mini.animate([{ scale: '1' }, { scale: '1.12 .9' }, { scale: '.95 1.06' }, { scale: '1' }], { duration: 600, delay: 250 });
+          kPop('탱글탱글 굳었다!!', 50, 64, '#ff5c86'); kCam('wow', '꽁꽁 다 굳었어!');
+        }, 350);
+        setTimeout(jlTop, 1900);
+        return false;
       }
     });
   }
+  // 냉기·눈꽃 하나: 냉장고 양옆 가장자리에서 뿜어져 나와 퍼지며 사라짐
+  function jlCold() {
+    const snow = Math.random() < .5, im = document.createElement('img');
+    im.src = `assets/jl_${snow ? 'snow' : 'mist'}${Math.random() < .5 ? '' : '2'}.png`; im.alt = ''; im.className = 'jl-cold';
+    const side = Math.random() < .5 ? -1 : 1;
+    const x = 50 + side * (14 + Math.random() * 12), y = 56 + Math.random() * 40;
+    const w = snow ? 6 + Math.random() * 5 : 17 + Math.random() * 12;
+    Object.assign(im.style, { left: x + 'cqw', top: y + 'cqw', width: w + 'cqw' });
+    kStage.appendChild(im);
+    const dx = side * (8 + Math.random() * 14), dy = snow ? -6 + Math.random() * 16 : -4 - Math.random() * 8, spin = (Math.random() * 2 - 1) * 200;
+    im.animate([{ translate: '-50% -50%', scale: '.4', rotate: '0deg', opacity: 0 },
+      { opacity: snow ? 1 : .85, offset: .2 },
+      { translate: `calc(-50% + ${dx}cqw) calc(-50% + ${dy}cqw)`, scale: snow ? '1' : '1.6', rotate: (snow ? spin : 0) + 'deg', opacity: 0 }],
+      { duration: snow ? 1100 + Math.random() * 500 : 900 + Math.random() * 400, easing: 'ease-out' }).onfinish = () => im.remove();
+  }
+  // 토핑: 굳은 젤리를 접시에 뒤집어 꺼낸 뒤 위에 꾸미기 (토핑 자리는 틀 박스 %로 저장 → jlLayers가 접시 박스로 옮김)
+  function jlTop() {
+    const c = cook, P = JL_PLATE;
+    resetStage(6);
+    kObj('assets/plate_clean.png', P.l, P.t, P.s);
+    const jelly = kAdd(layersHTML(jlLayers(false), 'jl-ly'), { left: P.l + 'cqw', top: P.t + 'cqw', width: P.s + 'cqw', height: P.s + 'cqw' }, 'k-in jl-plate');
+    jelly.animate([{ translate: '0 -18cqw', scale: '.7', opacity: 0 }, { translate: '0 0', scale: '1.1 .86', opacity: 1, offset: .55 }, { scale: '.96 1.05', offset: .8 }, { translate: '0 0', scale: '1' }], { duration: 700, easing: 'ease-out' });
+    kPop('톡! 꺼냈다', 50, 52, '#ff5c86');
+    // 틀 박스와 같은 % 좌표를 쓰는 상자 (접시 위 곰 젤리에 겹침): jlLayers의 map을 거꾸로
+    const tb = kAdd('', { left: (P.l + P.s * .04) + 'cqw', top: (P.t + P.s * .056) + 'cqw', width: (P.s * .92) + 'cqw', height: (P.s * .92) + 'cqw', zIndex: 6 }, 'k-in jl-in');
+    c.jIn = tb; c.jFront = null; c.mold = tb;
+    (c.tops || []).forEach(p => jlPiece(p, 'jl-top', false));
+    kGuide('꽁꽁 굳은 젤리 위를 토핑으로 꾸며요!');
+    c.tableKey = 'jellytop';
+    c.dropTarget = tb;
+    c.onDropItem = (it, ev) => {
+      if (c.tops.length >= 8) { kToast('토핑은 8개까지!'); return; }
+      kGuide('');
+      const [x, y] = jlSpot(ev, tb), p = { id: it.id, x, y: y - 3, w: it.id === 'jl_cream' ? 16 : 12, rot: Math.random() * 40 - 20 };
+      c.tops.push(p); jlPiece(p, 'jl-top', true);
+      kCam('excited', pick(['장식 완료!', '반짝반짝', `${it.name}!`]));
+      kNext('완성 ▶', true, finishJelly);
+    };
+    renderTable();
+    kNext('완성 ▶', true, finishJelly);
+  }
   // 젤리를 접시에 뒤집어 꺼낸 모습: 틀 박스 % → 접시 박스 %
-  function jlLayers() {
+  function jlLayers(withTops = true) {
     const c = cook, map = (x, y) => [50 + (x - 50) * .92, 47 + (y - JL_BEAR.y) * .92];   // 곰 젤리 가운데 = 접시 가운데
     const L = [];
     const [bx, by] = map(JL_BEAR.x, JL_BEAR.y);
     L.push({ src: 'assets/jl_bear.png', x: bx, y: by, w: JL_BEAR.w * .92, z: 2, filter: jlFilter(), base: true });
     c.fills.forEach(p => { const [x, y] = map(p.x, p.y); L.push({ src: `assets/${p.id}.png`, x, y, w: p.w * .92, rot: p.rot, z: 3 }); });
     L.push({ src: 'assets/jl_bear.png', x: bx, y: by, w: JL_BEAR.w * .92, z: 4, filter: jlFilter(), op: .42, base: true });
-    c.tops.forEach(p => { const [x, y] = map(p.x, p.y); L.push({ src: `assets/${p.id}.png`, x, y, w: p.w * .92, rot: p.rot, z: 5 }); });
+    if (withTops) c.tops.forEach(p => { const [x, y] = map(p.x, p.y); L.push({ src: `assets/${p.id}.png`, x, y, w: p.w * .92, rot: p.rot, z: 5 }); });
     return L;
   }
   function finishJelly() {
