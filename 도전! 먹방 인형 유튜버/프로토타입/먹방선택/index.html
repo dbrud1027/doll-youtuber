@@ -437,7 +437,8 @@
   .k-pin img { width: 100%; height: 100%; object-fit: contain; pointer-events: none; filter: drop-shadow(0 1.2cqw .8cqw rgba(0,0,0,.25)); }  /* 젤리 */
   .k-in > img.jl-fill, .k-in > img.jl-top { transform: none; translate: -50% -50%; }
   .k-in > img.jl-fill { opacity: .9; }
-  .jl-mini .jl-ly { position: absolute; translate: -50% -50%; object-fit: contain; }
+  .jl-mini { transform-origin: 50% 72%; }
+  .jl-mini .jl-ly, .k-in > img.jl-ly { position: absolute; transform: none; translate: -50% -50%; object-fit: contain; }
   @keyframes pushHint { 0% { translate: 0 0; opacity: 0; } 15% { opacity: 1; } 75% { translate: -20cqw -17cqw; opacity: 1; } 100% { translate: -20cqw -17cqw; opacity: 0; } }
   /* 게이지 */
   .k-gauge { position: absolute; z-index: 7; height: 5cqw; border-radius: 3cqw; background: #fff; box-shadow: inset 0 0 0 .5cqw #f1cdb2; overflow: hidden; }
@@ -4347,6 +4348,8 @@
   const jlFilter = () => (cook.flavor || JL_FLAVOR[0]).f;
   const JL_MOLD = { l: 18, t: 44, s: 64 }, JL_BEAR = { x: 50, y: 45, w: 75 };   // 곰돌이 젤리: 틀 박스 안 %
   // 볼: 뒤 그릇 → 속 그림(가루·가루 뜬 물·젤리물, 맛 색으로 돌림) → 앞 테두리 (피자 볼과 같은 자리)
+  const JL_FRIDGE_OPEN = { l: 20.56, t: 44.05, w: 47.74, h: 55.54 };   // 문 열린 냉장고: 닫힌 냉장고(22,44,56)와 몸통이 겹치게 맞춘 자리
+  const JL_SHELF = { l: 39.5, t: 68.8, w: 19 };              // 냉장고 유리 선반 위 젤리 자리
   const JL_IN = { jl_in_powder: [50, 55, 40, 1.77], jl_in_water: [50, 53, 63, 1.9], jl_in_liquid: [50, 53, 63, 1.9] };   // [x, y, 너비, 가로세로비] 볼 박스 안 %
   function jlBowlScene(step) {
     const c = cook, B = PZ_BOWL;
@@ -4522,10 +4525,22 @@
     const c = cook;
     resetStage(6);
     c.tableKey = null;
+    // 문 열린 냉장고(선반) → 젤리가 선반에 쏙 → 문 닫힘(쾅) → 다 굳으면 문 열고 꺼냄
+    const frOpen = kObj('assets/jl_fridge_open.png', JL_FRIDGE_OPEN.l, JL_FRIDGE_OPEN.t, JL_FRIDGE_OPEN.w, JL_FRIDGE_OPEN.h);
+    const mini = kAdd(layersHTML(jlLayers(), 'jl-ly'), { left: JL_SHELF.l + 'cqw', top: JL_SHELF.t + 'cqw', width: JL_SHELF.w + 'cqw', height: JL_SHELF.w + 'cqw' }, 'k-in jl-mini');
     const fr = kObj('assets/tool_fridge.png', 22, 44, 56);
-    const mini = kAdd(layersHTML(jlLayers(), 'jl-ly'), { left: '34cqw', top: '96cqw', width: '32cqw', height: '32cqw', zIndex: 5 }, 'k-in jl-mini');
-    mini.animate([{ translate: '0 30cqw', scale: '1.3', opacity: 1 }, { translate: '0 -14cqw', scale: '.4', opacity: 0 }], { duration: 900, fill: 'forwards', easing: 'ease-in' });
-    setTimeout(() => { fr.animate([{ scale: '1' }, { scale: '1.04 .97' }, { scale: '1' }], { duration: 260 }); kPop('쾅!', 50, 70, '#5aa8d8'); }, 850);
+    fr.style.opacity = 0;
+    mini.animate([{ translate: '0 70cqw', scale: '2.2' }, { translate: '0 0', scale: '1' }], { duration: 800, easing: 'cubic-bezier(.3,1.2,.5,1)' });
+    const door = (open, ms = 220) => {
+      fr.animate([{ opacity: open ? 1 : 0 }, { opacity: open ? 0 : 1 }], { duration: ms, fill: 'forwards' });
+      frOpen.animate([{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], { duration: ms, fill: 'forwards' });
+      mini.animate([{ opacity: open ? 0 : 1 }, { opacity: open ? 1 : 0 }], { duration: ms, fill: 'forwards' });
+    };
+    setTimeout(() => { kPop('쏙!', 50, 72, '#5aa8d8'); }, 750);
+    setTimeout(() => {
+      door(false);
+      setTimeout(() => { fr.animate([{ scale: '1' }, { scale: '1.04 .97' }, { scale: '1' }], { duration: 260 }); kPop('쾅!', 50, 70, '#5aa8d8'); }, 200);
+    }, 1300);
     kAdd('냉장 온도', { left: '50cqw', top: '108cqw' }, 'k-glabel');
     kGuide('바늘을 돌려 초록 칸에 맞춰요!');
     const dial = kAdd('<img class="face" src="assets/jl_gauge.png" alt=""><img class="needle" src="assets/jl_needle.png" alt="">', { left: '32cqw', top: '111cqw', width: '36cqw', height: '36cqw', zIndex: 9 }, 'jl-dial hit');
@@ -4534,7 +4549,8 @@
     const fill = kGauge(15, 156, 70, []).querySelector('.fill');
     // 각도: -100(파랑·차가움) ~ 100(빨강·따뜻함). 게이지 그림의 초록 칸 = 약 -62 ~ -24
     const A_MIN = -100, A_MAX = 100, G0 = -60, G1 = -26;
-    let ang = 85, prog = 0, drag = false;
+    let ang = 85, prog = 0, drag = false, shut = false;
+    setTimeout(() => { shut = true; }, 1500);              // 문이 닫힌 뒤부터 굳기 시작
     const setAng = a => { ang = Math.max(A_MIN, Math.min(A_MAX, a)); needle.style.rotate = ang + 'deg'; };
     setAng(ang);
     const toAng = e => { const r = dial.getBoundingClientRect(); return Math.atan2(e.clientX - (r.left + r.width / 2), -(e.clientY - (r.top + r.height / 2))) * 180 / Math.PI; };
@@ -4546,11 +4562,16 @@
       if (!drag) setAng(ang + 6 * dt);                     // 문을 닫아 둬도 조금씩 따뜻해짐
       const good = ang >= G0 && ang <= G1;
       dial.classList.toggle('good', good);
-      if (good) prog += 100 / 4.5 * dt;
+      if (good && shut) prog += 100 / 4.5 * dt;
       fill.style.width = Math.min(100, prog) + '%';
       sayT -= dt;
       if (sayT <= 0 && good) { sayT = 1.2; kPop(pick(['꽁꽁~', '탱글탱글', '말랑말랑']), 50, 64, '#5aa8d8'); }
-      if (prog >= 100) { kGuide(''); kPop('탱글탱글 완성!!', 50, 64, '#ff5c86'); kCam('wow', '곰돌이 젤리 완성!'); setTimeout(finishJelly, 900); return false; }
+      if (prog >= 100) {
+        kGuide('');
+        door(true, 260);                                    // 문 열고 다 굳은 젤리 보여 주기
+        mini.animate([{ scale: '1' }, { scale: '1.15 .88' }, { scale: '.94 1.08' }, { scale: '1' }], { duration: 600, delay: 250 });
+        kPop('탱글탱글 완성!!', 50, 64, '#ff5c86'); kCam('wow', '곰돌이 젤리 완성!'); setTimeout(finishJelly, 1600); return false;
+      }
     });
   }
   // 젤리를 접시에 뒤집어 꺼낸 모습: 틀 박스 % → 접시 박스 %
